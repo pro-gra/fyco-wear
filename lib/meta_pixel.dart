@@ -27,11 +27,13 @@ class MetaPixel {
   }
 
   static Map<String, String?> get browserContext {
-    final cookies = html.document.cookie;
+    final cookies = html.document.cookie ?? '';
     String? readCookie(String name) {
-      final match = RegExp('(?:^|;\\s*)'+name+r'=([^;]+)').firstMatch(cookies);
+      final match = RegExp('(?:^|;\\s*)${RegExp.escape(name)}=([^;]+)')
+          .firstMatch(cookies);
       return match?.group(1);
     }
+
     return {'fbp': readCookie('_fbp'), 'fbc': readCookie('_fbc')};
   }
 

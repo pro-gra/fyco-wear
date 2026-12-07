@@ -1668,6 +1668,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'totalCodMad': total,
         'earnedPoints': earnedPoints,
         'paymentMethod': 'cash_on_delivery',
+        // Shared event ID enables browser Pixel + server CAPI deduplication.
+        'metaEventId': code,
+        'metaFbp': metaBrowserContext['fbp'],
+        'metaFbc': metaBrowserContext['fbc'],
+        'metaUserAgent': MetaPixel.userAgent,
+        'metaEventSourceUrl': MetaPixel.currentUrl,
       });
 
       MetaPixel.track('Purchase', parameters: {

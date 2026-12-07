@@ -274,7 +274,10 @@ class _FycoAdminDashboardState extends State<FycoAdminDashboard> {
     final d=doc.data(); final customer=(d['customer'] as Map?)?.cast<String,dynamic>()??{};
     final status=(d['status']??'pending_confirmation').toString(); final label=statuses[status]??status;
     final color=status=='delivered'?green:status=='canceled'?red:status=='pending_confirmation'?orange:purple;
-    final phone=(customer['phone']??'').toString(); final items=(d['items'] as List?)??const [];
+    final phone=(customer['phone']??'').toString();
+    final address=(customer['address']??customer['deliveryAddress']??customer['fullAddress']??d['deliveryAddress']??d['address']??'').toString().trim();
+    final email=(customer['email']??'').toString();
+    final items=(d['items'] as List?)??const [];
     final date=_date(d);
     return Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(15),border:Border.all(color:line)),child:LayoutBuilder(builder:(context,c){
       final narrow=c.maxWidth<680;
@@ -282,6 +285,14 @@ class _FycoAdminDashboardState extends State<FycoAdminDashboard> {
         Row(children:[Text('${d['orderRef']??d['trackingNumber']??doc.id}',style:const TextStyle(fontSize:12,fontWeight:FontWeight.w900,color:ink)),const SizedBox(width:8),_tag(label,color),const Spacer(),if(date!=null)Text(DateFormat('dd/MM · HH:mm').format(date),style:const TextStyle(fontSize:10,color:muted))]),
         const SizedBox(height:8),Text((customer['fullName']??'Client').toString(),style:const TextStyle(fontSize:14,fontWeight:FontWeight.w800,color:ink)),
         Text('${customer['city']??''}  ·  $phone',style:const TextStyle(fontSize:11,color:muted)),
+        if(email.isNotEmpty) Padding(padding:const EdgeInsets.only(top:3),child:Text(email,style:const TextStyle(fontSize:10,color:muted))),
+        const SizedBox(height:5),
+        Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          const Icon(Icons.location_on_outlined,size:15,color:rose),
+          const SizedBox(width:5),
+          Expanded(child:SelectableText(address.isEmpty?'Adresse non enregistrée sur cette ancienne commande':address,style:TextStyle(fontSize:11,height:1.45,color:address.isEmpty?red:ink,fontWeight:address.isEmpty?FontWeight.w700:FontWeight.w500))),
+          if(address.isNotEmpty) IconButton(tooltip:'Copier l’adresse',visualDensity:VisualDensity.compact,constraints:const BoxConstraints(minWidth:30,minHeight:30),padding:EdgeInsets.zero,onPressed:()=>Clipboard.setData(ClipboardData(text:'${customer['fullName']??''}\\n${customer['city']??''}\\n$address')),icon:const Icon(Icons.copy_rounded,size:14,color:muted)),
+        ]),
         const SizedBox(height:8),Wrap(spacing:6,runSpacing:6,children:items.whereType<Map>().map((raw){final i=raw.cast<String,dynamic>();return Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(color:paper,borderRadius:BorderRadius.circular(7)),child:Text('${i['productName']??i['title']??'Article'} · ${i['color']??'—'} / ${i['size']??'—'} × ${i['quantity']??1}',style:const TextStyle(fontSize:10,color:muted,fontWeight:FontWeight.w600)));}).toList()),
         const SizedBox(height:7),Text('${_money(_amount(d))} MAD · Paiement à la livraison',style:const TextStyle(fontSize:13,fontWeight:FontWeight.w900,color:ink)),
       ]);

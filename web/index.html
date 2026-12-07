@@ -23,6 +23,35 @@
   <link rel="icon" type="image/jpeg" href="assets/images/logo_fyco.jpeg"/>
 
   <link rel="stylesheet" href="normalizing.css">
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1595105345684397');
+    fbq('track', 'PageView');
+
+    // Flutter Web is a single-page app: expose a safe bridge for route and commerce events.
+    window.fycoMetaTrack = function(eventName, parameters, eventId) {
+      if (typeof window.fbq !== 'function') return;
+      if (eventId) {
+        window.fbq('track', eventName, parameters || {}, {eventID: eventId});
+      } else if (parameters) {
+        window.fbq('track', eventName, parameters);
+      } else {
+        window.fbq('track', eventName);
+      }
+    };
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1595105345684397&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

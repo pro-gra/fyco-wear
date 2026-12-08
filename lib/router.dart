@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'meta_pixel.dart';
 
 import 'firebase_options.dart';
 import 'admin_products.dart';
@@ -371,6 +372,7 @@ class FycoCart extends ChangeNotifier {
 // ============================================================================
 
 final GoRouter appRouter = GoRouter(
+  observers: [MetaPixelNavigatorObserver()],
   routes: [
     GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
     GoRoute(path: '/product', builder: (context, state) => ProductScreen(initialColorId: state.uri.queryParameters['color'])),
@@ -1279,6 +1281,13 @@ class _ProductScreenState extends State<ProductScreen> {
   void initState() {
     super.initState();
     _color = _product.colorById(widget.initialColorId);
+    MetaPixel.track('ViewContent', parameters: {
+      'content_ids': [_product.id],
+      'content_type': 'product',
+      'content_name': _product.name,
+      'value': _priceMad,
+      'currency': 'MAD',
+    });
     _productSubscription = FirebaseFirestore.instance.collection('store_products').doc(_product.id).snapshots().listen((snapshot) {
       final data = snapshot.data();
       if (data == null || !mounted) return;
@@ -1309,6 +1318,15 @@ class _ProductScreenState extends State<ProductScreen> {
     }
     final liveProduct = FycoProduct(id: _product.id, name: _product.name, tagline: _product.tagline, priceMad: _priceMad, originalPriceMad: _originalPriceMad, colors: _product.colors, sizes: _product.sizes);
     FycoCart.instance.add(liveProduct, _color, _size, quantity: _quantity);
+    MetaPixel.track('AddToCart', parameters: {
+      'content_ids': [_product.id],
+      'content_type': 'product',
+      'content_name': _product.name,
+      'content_category': 'Activewear',
+      'value': _priceMad * _quantity,
+      'currency': 'MAD',
+      'contents': [{'id': _product.id, 'quantity': _quantity, 'item_price': _priceMad}],
+    });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       backgroundColor: FycoColors.ink,
       content: Text('Ajouté au panier : ${_product.name} (${_color.name}, $_size)', style: sans(13, color: Colors.white)),
@@ -1591,6 +1609,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (user != null && user.email != null) {
       _emailCtrl.text = user.email!;
     }
+    final cart = FycoCart.instance;
+    MetaPixel.track('InitiateCheckout', parameters: {
+      'content_ids': cart.lines.map((line) => line.product.id).toSet().toList(),
+      'content_type': 'product',
+      'num_items': cart.itemCount,
+      'value': cart.total,
+      'currency': 'MAD',
+    });
   }
 
   @override
@@ -1621,6 +1647,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final total = cart.total;
     final code = generateOrderCode();
     final earnedPoints = (total / 10).round();
+    final metaBrowserContext = MetaPixel.browserContext;
 
     try {
       await FirebaseFirestore.instance.collection('orders').doc(code).set({
@@ -1641,7 +1668,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'totalCodMad': total,
         'earnedPoints': earnedPoints,
         'paymentMethod': 'cash_on_delivery',
+        // Shared event ID enables browser Pixel + server CAPI deduplication.
+        'metaEventId': code,
+        'metaFbp': metaBrowserContext['fbp'],
+        'metaFbc': metaBrowserContext['fbc'],
+        'metaUserAgent': MetaPixel.userAgent,
+        'metaEventSourceUrl': MetaPixel.currentUrl,
       });
+
+      MetaPixel.track('Purchase', parameters: {
+        'content_ids': orderItems.map((item) => item['productId']).toList(),
+        'content_type': 'product',
+        'contents': orderItems.map((item) => {
+          'id': item['productId'],
+          'quantity': item['quantity'],
+          'item_price': item['priceMad'],
+        }).toList(),
+        'num_items': cart.itemCount,
+        'value': total,
+        'currency': 'MAD',
+      }, eventId: code);
 
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {

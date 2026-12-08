@@ -210,13 +210,13 @@ class FycoImages {
   static const String hero = 'assets/images/hero.jpeg';
   static const String front = 'assets/images/front.jpeg';
   static const String back = 'assets/images/back.jpeg';
-  static const String milkWhite = 'assets/images/milk_white.jpeg';
-  static const String chocolate = 'assets/images/chocolate2.jpeg';
-  static const String pink = 'assets/images/pink2.jpeg';
+  static const String milkWhite = 'assets/images/whiteback.jpeg';
+  static const String chocolate = 'assets/images/marronback.jpeg';
+  static const String pink = 'assets/images/pinkback.jpeg';
 
-  static const String milkWhite2 = 'assets/images/milk_white2.jpeg';
-  static const String chocolate2 = 'assets/images/chocolate.jpeg';
-  static const String pink2 = 'assets/images/pink2.jpeg';
+  static const String milkWhite2 = 'assets/images/whitefront.jpeg';
+  static const String chocolate2 = 'assets/images/marronfront.jpeg';
+  static const String pink2 = 'assets/images/pinkfront.jpeg';
 
   static const String gallery1 = 'assets/images/gallery1.jpeg';
   static const String gallery2 = 'assets/images/gallery2.jpeg';

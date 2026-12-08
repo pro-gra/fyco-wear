@@ -251,12 +251,13 @@ class FycoImage extends StatelessWidget {
 }
 
 class FycoColor {
-  const FycoColor({required this.id, required this.name, required this.swatch, required this.image, required this.cardImage});
+  const FycoColor({required this.id, required this.name, required this.swatch, required this.image, required this.cardImage, required this.homeImage});
   final String id;
   final String name;
   final Color swatch;
   final String image;
   final String cardImage;
+  final String homeImage;
 }
 
 class FycoProduct {
@@ -279,9 +280,9 @@ const FycoProduct sculptJumpsuit = FycoProduct(
   priceMad: 449,
   originalPriceMad: 600,
   colors: [
-    FycoColor(id: 'milk-white', name: 'Blanc Lait', swatch: Color(0xFFF0EAE1), image: FycoImages.milkWhite, cardImage: FycoImages.milkWhite2),
-    FycoColor(id: 'chocolate', name: 'Chocolat', swatch: Color(0xFF2A1D1A), image: FycoImages.chocolate, cardImage: FycoImages.chocolate2),
-    FycoColor(id: 'vibrant-pink', name: '** Éclatant', swatch: Color(0xFFD64D87), image: FycoImages.pink, cardImage: FycoImages.pink2),
+    FycoColor(id: 'milk-white', name: 'Blanc Lait', swatch: Color(0xFFF0EAE1), image: FycoImages.milkWhite, cardImage: FycoImages.milkWhite2, homeImage: 'assets/images/whitepose.jpeg'),
+    FycoColor(id: 'chocolate', name: 'Chocolat', swatch: Color(0xFF2A1D1A), image: FycoImages.chocolate, cardImage: FycoImages.chocolate2, homeImage: FycoImages.chocolate),
+    FycoColor(id: 'vibrant-pink', name: '** Éclatant', swatch: Color(0xFFD64D87), image: FycoImages.pink, cardImage: FycoImages.pink2, homeImage: FycoImages.pink2),
   ],
   sizes: ['S', 'M', 'L'],
 );
@@ -560,7 +561,7 @@ class _ColorCard extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 0.75,
-              child: ClipRRect(borderRadius: BorderRadius.circular(5), child: FycoImage(color.cardImage, alignment: Alignment.topCenter)),
+              child: ClipRRect(borderRadius: BorderRadius.circular(5), child: FycoImage(color.homeImage, alignment: Alignment.topCenter)),
             ),
             const SizedBox(height: 12),
             Row(

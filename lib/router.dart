@@ -1266,8 +1266,25 @@ class ProductScreen extends StatefulWidget {
 }
 
 class _ProductScreenState extends State<ProductScreen> {
+  Widget _galleryArrow({required IconData icon, required VoidCallback onTap}) {
+    return Material(
+      color: Colors.white.withOpacity(0.88),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(icon, size: 23, color: FycoColors.ink),
+        ),
+      ),
+    );
+  }
   static const FycoProduct _product = sculptJumpsuit;
   late FycoColor _color;
+  final PageController _imageController = PageController();
+  int _imagePage = 0;
   String _size = 'M';
   int _quantity = 1;
   int _priceMad = 449;
@@ -1305,6 +1322,7 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   void dispose() {
     _productSubscription?.cancel();
+    _imageController.dispose();
     super.dispose();
   }
 
@@ -1338,43 +1356,117 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   Widget build(BuildContext context) {
     final desktop = MediaQuery.of(context).size.width >= 900;
-    // Show both product angles together so customers can inspect the
-    // front and the signature open-back design before choosing a size.
-    final image = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Swipeable product gallery: front and back views for the selected color.
+    final galleryImages = [_color.cardImage, _color.image];
+    final image = Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AspectRatio(
-                  aspectRatio: 0.68,
-                  child: FycoImage(_color.cardImage, alignment: Alignment.topCenter),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: AspectRatio(
+            aspectRatio: 0.78,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                PageView.builder(
+                  controller: _imageController,
+                  itemCount: galleryImages.length,
+                  onPageChanged: (page) => setState(() => _imagePage = page),
+                  itemBuilder: (context, index) => FycoImage(
+                    galleryImages[index],
+                    alignment: Alignment.topCenter,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Center(child: Text('VUE DE FACE', style: overline(size: 9, color: FycoColors.ink))),
-            ],
+                Positioned(
+                  left: 10,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _galleryArrow(
+                      icon: Icons.chevron_left,
+                      onTap: () => _imageController.previousPage(
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeInOut,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 10,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _galleryArrow(
+                      icon: Icons.chevron_right,
+                      onTap: () => _imageController.nextPage(
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeInOut,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.92),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(
+                      _imagePage == 0 ? 'VUE DE FACE' : 'VUE DE DOS',
+                      style: overline(size: 9, color: FycoColors.ink),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 12,
+                  bottom: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.55),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${_imagePage + 1} / ${galleryImages.length}',
+                      style: sans(10, weight: FontWeight.w700, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: AspectRatio(
-                  aspectRatio: 0.68,
-                  child: FycoImage(_color.image, alignment: Alignment.topCenter),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(galleryImages.length, (index) {
+            final selected = _imagePage == index;
+            return GestureDetector(
+              onTap: () => _imageController.animateToPage(
+                index,
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeInOut,
+              ),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: selected ? 24 : 7,
+                height: 7,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  color: selected ? FycoColors.ink : FycoColors.line,
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              const SizedBox(height: 10),
-              Center(child: Text('VUE DE DOS', style: overline(size: 9, color: FycoColors.ink))),
-            ],
-          ),
+            );
+          }),
+        ),
+        const SizedBox(height: 7),
+        Text(
+          'GLISSEZ POUR VOIR L’AUTRE CÔTÉ',
+          style: overline(size: 8.5, color: FycoColors.inkMuted),
         ),
       ],
     );

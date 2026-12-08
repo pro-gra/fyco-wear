@@ -209,13 +209,19 @@ class FycoImages {
   static const String hero = 'assets/images/hero.jpeg';
   static const String front = 'assets/images/front.jpeg';
   static const String back = 'assets/images/back.jpeg';
-  static const String milkWhite = 'assets/images/milk_white.jpeg';
-  static const String chocolate = 'assets/images/chocolate2.jpeg';
-  static const String pink = 'assets/images/pink2.jpeg';
+  static const String milkWhite = 'assets/images/whitefront.jpeg';
+  static const String chocolate = 'assets/images/marronfront.jpeg';
+  static const String pink = 'assets/images/pinkfront.jpeg';
 
-  static const String milkWhite2 = 'assets/images/milk_white2.jpeg';
-  static const String chocolate2 = 'assets/images/chocolate.jpeg';
-  static const String pink2 = 'assets/images/pink2.jpeg';
+  // Home product cards
+  static const String milkWhite2 = 'assets/images/whitepose.jpeg';
+  static const String chocolate2 = 'assets/images/marronback.jpeg';
+  static const String pink2 = 'assets/images/pinkfront.jpeg';
+
+  // Alternate product-page views
+  static const String milkWhiteBack = 'assets/images/whiteback.jpeg';
+  static const String chocolateBack = 'assets/images/marronback.jpeg';
+  static const String pinkBack = 'assets/images/pinkback.jpeg';
 
   static const String gallery1 = 'assets/images/gallery1.jpeg';
   static const String gallery2 = 'assets/images/gallery2.jpeg';
@@ -250,12 +256,13 @@ class FycoImage extends StatelessWidget {
 }
 
 class FycoColor {
-  const FycoColor({required this.id, required this.name, required this.swatch, required this.image, required this.cardImage});
+  const FycoColor({required this.id, required this.name, required this.swatch, required this.image, required this.cardImage, required this.backImage});
   final String id;
   final String name;
   final Color swatch;
   final String image;
   final String cardImage;
+  final String backImage;
 }
 
 class FycoProduct {
@@ -278,9 +285,9 @@ const FycoProduct sculptJumpsuit = FycoProduct(
   priceMad: 449,
   originalPriceMad: 600,
   colors: [
-    FycoColor(id: 'milk-white', name: 'Blanc Lait', swatch: Color(0xFFF0EAE1), image: FycoImages.milkWhite, cardImage: FycoImages.milkWhite2),
-    FycoColor(id: 'chocolate', name: 'Chocolat', swatch: Color(0xFF2A1D1A), image: FycoImages.chocolate, cardImage: FycoImages.chocolate2),
-    FycoColor(id: 'vibrant-pink', name: '** Éclatant', swatch: Color(0xFFD64D87), image: FycoImages.pink, cardImage: FycoImages.pink2),
+    FycoColor(id: 'milk-white', name: 'Blanc Lait', swatch: Color(0xFFF0EAE1), image: FycoImages.milkWhite, cardImage: FycoImages.milkWhite2, backImage: FycoImages.milkWhiteBack),
+    FycoColor(id: 'chocolate', name: 'Chocolat', swatch: Color(0xFF2A1D1A), image: FycoImages.chocolate, cardImage: FycoImages.chocolate2, backImage: FycoImages.chocolateBack),
+    FycoColor(id: 'vibrant-pink', name: '** Éclatant', swatch: Color(0xFFD64D87), image: FycoImages.pink, cardImage: FycoImages.pink2, backImage: FycoImages.pinkBack),
   ],
   sizes: ['S', 'M', 'L'],
 );
@@ -570,6 +577,29 @@ class _ColorCard extends StatelessWidget {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GalleryArrow extends StatelessWidget {
+  const _GalleryArrow({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.black.withOpacity(0.32),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(icon, size: 24, color: Colors.white.withOpacity(onTap == null ? 0.45 : 1)),
         ),
       ),
     );
@@ -1274,6 +1304,8 @@ class _ProductScreenState extends State<ProductScreen> {
   bool _inventoryManaged = false;
   Map<String, int> _inventory = {};
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _productSubscription;
+  final PageController _galleryController = PageController();
+  int _galleryIndex = 0;
 
   @override
   void initState() {
@@ -1296,6 +1328,7 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   void dispose() {
     _productSubscription?.cancel();
+    _galleryController.dispose();
     super.dispose();
   }
 
@@ -1320,9 +1353,79 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   Widget build(BuildContext context) {
     final desktop = MediaQuery.of(context).size.width >= 900;
+    final galleryImages = [_color.image, _color.backImage];
     final image = AspectRatio(
       aspectRatio: 0.8,
-      child: ClipRRect(borderRadius: BorderRadius.circular(8), child: FycoImage(_color.image, alignment: Alignment.topCenter)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _galleryController,
+              itemCount: galleryImages.length,
+              onPageChanged: (index) => setState(() => _galleryIndex = index),
+              itemBuilder: (context, index) => AnimatedSwitcher(
+                duration: const Duration(milliseconds: 420),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: FycoImage(
+                  galleryImages[index],
+                  key: ValueKey('${_color.id}-$index'),
+                  alignment: Alignment.topCenter,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 10,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _GalleryArrow(
+                  icon: Icons.chevron_left_rounded,
+                  onTap: _galleryIndex > 0
+                      ? () => _galleryController.previousPage(duration: const Duration(milliseconds: 420), curve: Curves.easeInOutCubic)
+                      : null,
+                ),
+              ),
+            ),
+            Positioned(
+              right: 10,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: _GalleryArrow(
+                  icon: Icons.chevron_right_rounded,
+                  onTap: _galleryIndex < galleryImages.length - 1
+                      ? () => _galleryController.nextPage(duration: const Duration(milliseconds: 420), curve: Curves.easeInOutCubic)
+                      : null,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 14,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(galleryImages.length, (index) {
+                  final selected = index == _galleryIndex;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: selected ? 22 : 7,
+                    height: 7,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: selected ? Colors.white : Colors.white.withOpacity(0.55),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
 
     final details = Column(
@@ -1360,7 +1463,13 @@ class _ProductScreenState extends State<ProductScreen> {
           children: _product.colors.map((c) {
             final sel = c.id == _color.id;
             return InkWell(
-              onTap: () => setState(() => _color = c),
+              onTap: () => setState(() {
+                _color = c;
+                _galleryIndex = 0;
+                if (_galleryController.hasClients) {
+                  _galleryController.jumpToPage(0);
+                }
+              }),
               borderRadius: BorderRadius.circular(24),
               child: Container(
                 width: 40, height: 40, padding: const EdgeInsets.all(3),

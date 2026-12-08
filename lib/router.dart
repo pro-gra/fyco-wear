@@ -1518,7 +1518,7 @@ class CartScreen extends StatelessWidget {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  SizedBox(width: 70, height: 90, child: ClipRRect(borderRadius: BorderRadius.circular(4), child: FycoImage(line.color.image))),
+                                  SizedBox(width: 70, height: 90, child: ClipRRect(borderRadius: BorderRadius.circular(4), child: FycoImage(line.color.cardImage))),
                                   const SizedBox(width: 16),
                                   Expanded(
                                     child: Column(
@@ -1749,7 +1749,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: Row(
                                   children: [
-                                    SizedBox(width: 44, height: 56, child: ClipRRect(borderRadius: BorderRadius.circular(4), child: FycoImage(line.color.image))),
+                                    SizedBox(width: 44, height: 56, child: ClipRRect(borderRadius: BorderRadius.circular(4), child: FycoImage(line.color.cardImage))),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(

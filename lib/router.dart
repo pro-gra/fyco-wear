@@ -1338,9 +1338,45 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   Widget build(BuildContext context) {
     final desktop = MediaQuery.of(context).size.width >= 900;
-    final image = AspectRatio(
-      aspectRatio: 0.8,
-      child: ClipRRect(borderRadius: BorderRadius.circular(8), child: FycoImage(_color.image, alignment: Alignment.topCenter)),
+    // Show both product angles together so customers can inspect the
+    // front and the signature open-back design before choosing a size.
+    final image = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: AspectRatio(
+                  aspectRatio: 0.68,
+                  child: FycoImage(_color.cardImage, alignment: Alignment.topCenter),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Center(child: Text('VUE DE FACE', style: overline(size: 9, color: FycoColors.ink))),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: AspectRatio(
+                  aspectRatio: 0.68,
+                  child: FycoImage(_color.image, alignment: Alignment.topCenter),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Center(child: Text('VUE DE DOS', style: overline(size: 9, color: FycoColors.ink))),
+            ],
+          ),
+        ),
+      ],
     );
 
     final details = Column(

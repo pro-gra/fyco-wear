@@ -148,7 +148,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
     final double panelHeight = (phone ? math.max(820.0 * u, media.height) : 924.0 * u).toDouble();
     final fade = CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic);
     return SizedBox(
-      height: panelHeight + (phone ? 0.0 : 32.0.0 * u),
+      height: panelHeight + (phone ? 0.0 : 32.0 * u),
       child: Padding(
         padding: EdgeInsets.only(top: (phone ? 0.0 : 16.0) * u),
         child: _panel(
@@ -273,7 +273,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
                 Positioned(left: 40.0 * media.width / 1440.0, top: 668.0 * u, width: 262.0 * u,
                     child: FadeTransition(opacity: fade, child: Text(
                       'Soft knit layers that move with every single rep. Our orchid winter drop keeps you warm on dark runs and late gym sessions.',
-                      style: _archivo(14.2.0 * u, color: _muted, height: 1.52, spacing: -.14.0 * u),
+                      style: _archivo(14.2 * u, color: _muted, height: 1.52, spacing: -.14 * u),
                     ))),
                 Positioned(right: 42.0 * media.width / 1440.0, top: 617.0 * u,
                     width: 280.0 * u, height: 187.0 * u,
@@ -303,7 +303,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
 
   Widget _navText(String label, double u, {bool small = false}) => Text(
     label,
-    style: _archivo((small ? 11.0 : 13.0.5) * u, weight: FontWeight.w500, spacing: -.12.0 * u),
+    style: _archivo((small ? 11.0 : 13.5) * u, weight: FontWeight.w500, spacing: -.12 * u),
   );
 
   Widget _darkPill(String label, double u, {VoidCallback? onTap, double? height, double? fontSize}) =>
@@ -314,7 +314,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
           padding: EdgeInsets.symmetric(horizontal: 22.0 * u),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: _pill, borderRadius: BorderRadius.circular(99)),
-          child: Text(label, style: _archivo(fontSize ?? 13.5.0 * u,
+          child: Text(label, style: _archivo(fontSize ?? 13.5 * u,
               weight: FontWeight.w500, color: Colors.white)),
         ),
       );
@@ -327,7 +327,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
           padding: EdgeInsets.symmetric(horizontal: 21.0 * u),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-          child: Text(label, style: _archivo(fontSize ?? 13.5.0 * u, weight: FontWeight.w500)),
+          child: Text(label, style: _archivo(fontSize ?? 13.5 * u, weight: FontWeight.w500)),
         ),
       );
 
@@ -347,9 +347,9 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
       );
 
   Widget _heroHeadline(bool phone, double u) => Column(children: [
-    _headlineLine('GEAR UP EVERY SEASON', phone ? 28.5.0 * u : 64.5.0 * u, u,
+    _headlineLine('GEAR UP EVERY SEASON', phone ? 28.5 * u : 64.5 * u, u,
         weight: FontWeight.w800),
-    _headlineLine('EVERY WORKOUT!', phone ? 28.5.0 * u : 64.5.0 * u, u,
+    _headlineLine('EVERY WORKOUT!', phone ? 28.5 * u : 64.5 * u, u,
         weight: FontWeight.w800, stencil: true),
   ]);
 

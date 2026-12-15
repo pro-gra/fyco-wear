@@ -366,25 +366,46 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
   Widget _avatars(double u, {double? size, double? overlap}) {
     final s = size ?? 45.0 * u;
     final o = overlap ?? 13.0 * u;
-    return Row(children: [
-      for (int i = 0; i < 3; i++)
-        Transform.translate(
-          offset: Offset(-i * o, 0),
-          child: Container(
-            width: s, height: s,
-            margin: EdgeInsets.only(right: i == 2 ? 0 : -o),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFEADDEE), width: 2.0 * u),
-              color: _fallback,
+    return SizedBox(
+      width: s * 3 - o * 2,
+      height: s,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (int i = 0; i < 3; i++)
+            Positioned(
+              left: i * (s - o),
+              top: 0,
+              width: s,
+              height: s,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFFEADDEE),
+                    width: 2.0 * u,
+                  ),
+                  color: _fallback,
+                ),
+                child: ClipOval(
+                  child: _sheetCrop(
+                    _collageAsset,
+                    2048,
+                    2048,
+                    [
+                      const Rect.fromLTWH(1452, 1186, 130, 130),
+                      const Rect.fromLTWH(1200, 1146, 135, 135),
+                      const Rect.fromLTWH(1690, 1150, 135, 135),
+                    ][i],
+                    const Offset(.5, .5),
+                    fallback: _fallback,
+                  ),
+                ),
+              ),
             ),
-            child: ClipOval(child: _sheetCrop(
-              _collageAsset, 2048, 2048,
-              [const Rect.fromLTWH(1452,1186,130,130), const Rect.fromLTWH(1200,1146,135,135), const Rect.fromLTWH(1690,1150,135,135)][i],
-              const Offset(.5,.5), fallback: _fallback)),
-          ),
-        ),
-    ]);
+        ],
+      ),
+    );
   }
 
   Widget _videoCard(double u, {bool compact = false}) => ClipRRect(

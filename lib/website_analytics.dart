@@ -415,7 +415,7 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
           final firstBucket = bucketStart(_rangeStart);
           final lastBucket = bucketStart(_rangeEnd.subtract(const Duration(microseconds: 1)));
           final bucketCount = lastBucket.difference(firstBucket).inSeconds ~/ step.inSeconds + 1;
-          final chartValues = List<int>.generate(bucketCount.clamp(1, 2200), (i) {
+          final chartValues = List<int>.generate(bucketCount.clamp(1, 2200).toInt(), (i) {
             return trafficBuckets[firstBucket.add(step * i)] ?? 0;
           });
           final maxDaily = chartValues.fold<int>(0, (a, b) => a > b ? a : b);

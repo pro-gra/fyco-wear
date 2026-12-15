@@ -10,7 +10,7 @@ class DefaultFirebaseOptions {
       appId: '1:951073788486:web:e82566b75dbfebdbadb047',
       messagingSenderId: '951073788486',
       projectId: 'sallahapp-63361',
-      storageBucket: 'sallahapp-63361.firebasestorage.app"',
+      storageBucket: 'sallahapp-63361.firebasestorage.app',
     );
   }
 }

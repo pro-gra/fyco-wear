@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'firebase_options.dart';
+import 'orchid_home.dart';
 
 // ============================================================================
 // 0. POINT D'ENTRÉE & CONFIGURATION DU THÈME
@@ -370,7 +371,7 @@ class FycoCart extends ChangeNotifier {
 
 final GoRouter appRouter = GoRouter(
   routes: [
-    GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+    GoRoute(path: '/', builder: (context, state) => const FycoOrchidHomeScreen()),
     GoRoute(path: '/product', builder: (context, state) => ProductScreen(initialColorId: state.uri.queryParameters['color'])),
     GoRoute(path: '/cart', builder: (context, state) => const CartScreen()),
     GoRoute(path: '/checkout', builder: (context, state) => CheckoutScreen(colorId: state.uri.queryParameters['color'], size: state.uri.queryParameters['size'])),

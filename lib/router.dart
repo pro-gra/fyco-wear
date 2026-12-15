@@ -967,7 +967,7 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          final mobileHeroHeight = (MediaQuery.sizeOf(context).height * 0.94).clamp(720.0, 900.0);
+          final mobileHeroHeight = (MediaQuery.sizeOf(context).height * 0.94).clamp(720.0, 900.0).toDouble();
           return SizedBox(
             height: mobileHeroHeight,
             child: Stack(
@@ -1079,7 +1079,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-          );;
+          );
         },
       ),
     );

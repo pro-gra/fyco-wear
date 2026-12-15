@@ -803,7 +803,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _hero(bool desktop) {
     // Swiss-editorial direction: generous negative space, sharp geometry,
     // and one strong campaign photograph. Store navigation and commerce stay intact.
-    final heroHeight = desktop ? 700.0 : 680.0;
+    // On phones, the hero is exactly one viewport tall so the next section
+    // stays completely below the fold until the visitor scrolls.
+    final heroHeight = desktop ? 700.0 : MediaQuery.sizeOf(context).height;
     final imageWidth = desktop ? 0.57 : 1.0;
 
     return Container(
@@ -943,7 +945,7 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          final mobileHeroHeight = (MediaQuery.sizeOf(context).height * 0.94).clamp(720.0, 900.0).toDouble();
+          final mobileHeroHeight = heroHeight;
           return SizedBox(
             height: mobileHeroHeight,
             child: Stack(

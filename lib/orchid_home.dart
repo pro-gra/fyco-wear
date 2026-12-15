@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show FontVariation;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -109,7 +110,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
     final phone = media.width < 821;
     final u = phone
         ? media.width / 390
-        : math.min(media.width / 1440, media.height / 956);
+        : math.min(media.width / 1440, media.height / 956).toDouble();
     return Scaffold(
       backgroundColor: _bezel,
       body: SingleChildScrollView(
@@ -141,7 +142,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
   }
 
   Widget _hero(bool phone, double u, Size media) {
-    final panelHeight = (phone ? math.max(820 * u, media.height) : 924 * u);
+    final double panelHeight = (phone ? math.max(820 * u, media.height) : 924 * u).toDouble();
     final fade = CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic);
     return SizedBox(
       height: panelHeight + (phone ? 0 : 32 * u),
@@ -458,7 +459,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
     width:width,height:size*1.05,
     child:FittedBox(fit:BoxFit.fill,alignment:Alignment.centerLeft,
       child:Text('WORKOUT',style:_archivo(size,weight:FontWeight.w300,color:Colors.transparent,spacing:0)
-          .copyWith(foreground:Paint()..style=PaintingStyle.stroke..strokeWidth=phone?1:1.6..color=_line))),
+          .copyWith(foreground:Paint()..style=PaintingStyle.stroke..strokeWidth=(phone?1:1.6)..color=_line))),
   );
 
   Widget _freshFits(bool phone,double u,Size media) {

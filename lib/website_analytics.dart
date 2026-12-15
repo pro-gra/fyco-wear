@@ -445,15 +445,15 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                 const SizedBox(height: 16),
                 _panel('Parcours récents', sessions.isEmpty ? _empty('Les parcours apparaîtront dès les premières visites.') : Column(
                   children: (sessions.entries.toList()..sort((a, b) {
-                    DateTime latest(MapEntry<String, List<QueryDocumentSnapshot<Map<String, dynamic>>> e) {
+                    DateTime latest(List<QueryDocumentSnapshot<Map<String, dynamic>>> events) {
                       var result = DateTime.fromMillisecondsSinceEpoch(0);
-                      for (final doc in e.value) {
+                      for (final doc in events) {
                         final date = (doc.data()['createdAt'] as Timestamp?)?.toDate();
                         if (date != null && date.isAfter(result)) result = date;
                       }
                       return result;
                     }
-                    return latest(b).compareTo(latest(a));
+                    return latest(b.value).compareTo(latest(a.value));
                   })).take(12).map((entry) {
                     final events = entry.value.toList()..sort((a, b) {
                       final aDate = (a.data()['createdAt'] as Timestamp?)?.toDate();

@@ -34,8 +34,8 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
   static const _fallback = Color(0xFFCDB4D6);
 
   static const _heroAsset = 'assets/images/orchid/hero-athlete.png';
-  static const _collageAsset = 'assets/images/orchid/collage-sheet.webp';
-  static const _marqueeAsset = 'assets/images/orchid/marquee-sheet.webp';
+  static const _collageAsset = 'assets/images/gallery2.jpeg';
+  static const _marqueeAsset = 'assets/images/chocolate.jpeg';
 
   TextStyle _archivo(double size,
           {FontWeight weight = FontWeight.w400,
@@ -552,20 +552,13 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
   );
 
   Widget _sheetCrop(String path,double sheetW,double sheetH,Rect cell,Offset focal,{Color fallback=_fallback}) =>
-    LayoutBuilder(builder:(context,box){
-      final ew=box.maxWidth,eh=box.maxHeight;
-      if(ew<=0||eh<=0)return const SizedBox.shrink();
-      final double s=math.max(ew/cell.width,eh/cell.height).toDouble();
-      final imageW=sheetW*s,imageH=sheetH*s;
-      final left=-(cell.left*s)-(cell.width*s-ew)*focal.dx;
-      final top=-(cell.top*s)-(cell.height*s-eh)*focal.dy;
-      return ClipRect(child:Stack(children:[
-        Positioned.fill(child:ColoredBox(color:fallback)),
-        Positioned(left:left,top:top,width:imageW,height:imageH,
-          child:Image.asset(path,fit:BoxFit.fill,
-            errorBuilder:(context,error,stack)=>SizedBox(width:imageW,height:imageH,child:ColoredBox(color:fallback)))),
-      ]));
-    });
+    Image.asset(
+      path,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (context,error,stack) => ColoredBox(color: fallback),
+    );
 }
 
 class _NotchPainter extends CustomPainter {

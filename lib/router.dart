@@ -2503,7 +2503,7 @@ class _WebsiteAnalyticsDashboard extends StatelessWidget {
         title: Text('Website Analytics', style: sans(16, weight: FontWeight.w800)),
         actions: [
           TextButton(onPressed: () => FirebaseAuth.instance.signOut(), child: Text('Déconnexion', style: sans(13, color: FycoColors.ink))),
-          IconButton(tooltip: 'Analytics du site', onPressed: () => context.push('/admin/analytics'), icon: const Icon(Icons.insights_outlined, color: FycoColors.ink)),
+
           const SizedBox(width: 8),
         ],
       ),
@@ -2524,6 +2524,7 @@ class _WebsiteAnalyticsDashboard extends StatelessWidget {
           final pageCounts = <String, int>{};
           final entryCounts = <String, int>{};
           final deviceCounts = <String, int>{};
+          final sourceCounts = <String, int>{};
 
           for (final doc in docs) {
             final data = doc.data();
@@ -2539,10 +2540,14 @@ class _WebsiteAnalyticsDashboard extends StatelessWidget {
             }
             final device = (data['device'] ?? 'Unknown').toString();
             deviceCounts[device] = (deviceCounts[device] ?? 0) + 1;
+            final referrer = (data['referrerHost'] ?? '').toString();
+            final source = referrer.isEmpty ? 'Direct / Aucun référent' : referrer;
+            sourceCounts[source] = (sourceCounts[source] ?? 0) + 1;
           }
 
           final topPages = pageCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
           final topEntries = entryCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+          final topSources = sourceCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
           final sessions = sessionEvents.entries.toList();
 
           return SingleChildScrollView(
@@ -2565,17 +2570,21 @@ class _WebsiteAnalyticsDashboard extends StatelessWidget {
                   ]),
                   const SizedBox(height: 18),
                   LayoutBuilder(builder: (context, constraints) {
-                    if (constraints.maxWidth >= 760) {
+                    if (constraints.maxWidth >= 980) {
                       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(child: _sectionCard(title: 'Pages les plus consultées', child: _rankedRows(topPages))),
-                        const SizedBox(width: 14),
-                        Expanded(child: _sectionCard(title: 'Où les visiteurs arrivent', child: _rankedRows(topEntries))),
+                        const SizedBox(width: 12),
+                        Expanded(child: _sectionCard(title: 'Pages d’entrée', child: _rankedRows(topEntries))),
+                        const SizedBox(width: 12),
+                        Expanded(child: _sectionCard(title: 'Sources de trafic', child: _rankedRows(topSources))),
                       ]);
                     }
                     return Column(children: [
                       _sectionCard(title: 'Pages les plus consultées', child: _rankedRows(topPages)),
                       const SizedBox(height: 14),
-                      _sectionCard(title: 'Où les visiteurs arrivent', child: _rankedRows(topEntries)),
+                      _sectionCard(title: 'Pages d’entrée', child: _rankedRows(topEntries)),
+                      const SizedBox(height: 14),
+                      _sectionCard(title: 'Sources de trafic', child: _rankedRows(topSources)),
                     ]);
                   }),
                   const SizedBox(height: 14),
@@ -2763,6 +2772,7 @@ class _AdminDashboardState extends State<_AdminDashboard> {
         title: Text('Tableau de Bord des Commandes', style: sans(16, weight: FontWeight.w700)),
         actions: [
           TextButton(onPressed: () => FirebaseAuth.instance.signOut(), child: Text('Déconnexion', style: sans(13, color: FycoColors.ink))),
+          IconButton(tooltip: 'Analytics du site', onPressed: () => context.push('/admin/analytics'), icon: const Icon(Icons.insights_outlined, color: FycoColors.ink)),
         ],
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(

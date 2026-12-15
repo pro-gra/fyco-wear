@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show FontVariation;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -26,7 +25,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
   double _scrollOffset = 0;
 
   static const _bezel = Color(0xFFEFE6F1);
-  static const _panel = Color(0xFFF4EEF6);
+  static const _panelColor = Color(0xFFF4EEF6);
   static const _panel2 = Color(0xFFF3E9F4);
   static const _ink = Color(0xFF26132A);
   static const _muted = Color(0xFF6E5873);
@@ -50,7 +49,6 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
         color: color,
         letterSpacing: spacing,
         height: height,
-        fontVariations: [FontVariation('wdth', 100.0 * stretch)],
       );
 
   @override
@@ -408,7 +406,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
       height: height,
       child: Padding(
         padding: EdgeInsets.only(top: 16.0 * u),
-        child: _panel(phone: phone, u: u, color: _panel, height: height - 32.0 * u,
+        child: _panel(phone: phone, u: u, color: _panelColor, height: height - 32.0 * u,
           child: LayoutBuilder(builder: (context, box) {
             final w = box.maxWidth;
             return Stack(clipBehavior: Clip.hardEdge, children: [

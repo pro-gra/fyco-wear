@@ -51,12 +51,21 @@ class FycoContent {
     'productEyebrow': 'FYCO / PIÈCE MAÎTRESSE',
     'productName': 'FYCO Sculpt Jumpsuit',
     'productDescription': 'Une silhouette sublimée, des lignes sculptantes et un dos nu signature.',
+    'feature1Title': 'Effet Sculptant', 'feature1Description': 'Des lignes sculptantes qui épousent et subliment vos courbes.',
+    'feature2Title': 'Dos Nu Signature', 'feature2Description': 'Une découpe élégante qui dévoile et met en valeur votre dos.',
+    'feature3Title': 'Douceur au Toucher', 'feature3Description': 'Une matière douce et agréable à porter au quotidien.',
+    'feature4Title': 'Paiement à la Livraison', 'feature4Description': 'Payez en espèces à la réception de votre commande au Maroc.',
+    'faqQuestion1': 'Quels sont les délais de livraison au Maroc ?', 'faqAnswer1': 'Livraison à Casablanca sous 24h et dans toutes les autres villes du Maroc sous 48h.',
+    'faqQuestion2': 'Comment s’effectue le paiement à la livraison ?', 'faqAnswer2': 'Vous ne payez rien en ligne. Vous réglez directement le livreur en espèces dès réception et vérification de votre colis.',
+    'faqQuestion3': 'Quelqu’un me contacte-t-il avant l’expédition ?', 'faqAnswer3': 'Oui. Notre équipe vous appelle directement sur votre mobile pour confirmer votre taille, la couleur et l’adresse exacte avant l’envoi.',
+    'faqQuestion4': 'Comment suivre l’acheminement de ma commande ?', 'faqAnswer4': 'Utilisez votre code FYCO avec le bouton « Suivre ma commande » en haut du site pour consulter l’état en temps réel.',
   };
 
-  static String image(Map<String, dynamic> data, String key) =>
-      (data['images'] as Map?)?.cast<String, dynamic>()[key]?.toString().trim().isNotEmpty == true
-          ? (data['images'] as Map).cast<String, dynamic>()[key].toString().trim()
-          : defaultImages[key] ?? '';
+  static String image(Map<String, dynamic> data, String key) {
+    final images = (data['images'] as Map?)?.cast<String, dynamic>() ?? {};
+    final value = images[key]?.toString().trim() ?? '';
+    return value.isNotEmpty ? value : defaultImages[key] ?? '';
+  }
 
   static String text(Map<String, dynamic> data, String key) =>
       (data['texts'] as Map?)?.cast<String, dynamic>()[key]?.toString() ?? defaultTexts[key] ?? '';
@@ -127,6 +136,14 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
     'productEyebrow': 'Product page · Small heading',
     'productName': 'Product page · Product title',
     'productDescription': 'Product page · Product description',
+    'feature1Title': 'Details · Feature 1 title', 'feature1Description': 'Details · Feature 1 description',
+    'feature2Title': 'Details · Feature 2 title', 'feature2Description': 'Details · Feature 2 description',
+    'feature3Title': 'Details · Feature 3 title', 'feature3Description': 'Details · Feature 3 description',
+    'feature4Title': 'Details · Feature 4 title', 'feature4Description': 'Details · Feature 4 description',
+    'faqQuestion1': 'FAQ · Question 1', 'faqAnswer1': 'FAQ · Answer 1',
+    'faqQuestion2': 'FAQ · Question 2', 'faqAnswer2': 'FAQ · Answer 2',
+    'faqQuestion3': 'FAQ · Question 3', 'faqAnswer3': 'FAQ · Answer 3',
+    'faqQuestion4': 'FAQ · Question 4', 'faqAnswer4': 'FAQ · Answer 4',
   };
 
   @override

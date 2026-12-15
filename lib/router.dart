@@ -387,6 +387,7 @@ class FycoAnalyticsObserver extends NavigatorObserver {
   void _record(Route<dynamic> route) {
     var path = route.settings.name;
     if (path == null || !path.startsWith('/')) path = Uri.base.path;
+    if (path.startsWith('/admin')) return;
     FycoWebsiteAnalytics.recordPageView(path);
   }
 }
@@ -2540,9 +2541,11 @@ class _WebsiteAnalyticsDashboard extends StatelessWidget {
             }
             final device = (data['device'] ?? 'Unknown').toString();
             deviceCounts[device] = (deviceCounts[device] ?? 0) + 1;
-            final referrer = (data['referrerHost'] ?? '').toString();
-            final source = referrer.isEmpty ? 'Direct / Aucun référent' : referrer;
-            sourceCounts[source] = (sourceCounts[source] ?? 0) + 1;
+            if (data['isEntryPage'] == true) {
+              final referrer = (data['referrerHost'] ?? '').toString();
+              final source = referrer.isEmpty ? 'Direct / Aucun référent' : referrer;
+              sourceCounts[source] = (sourceCounts[source] ?? 0) + 1;
+            }
           }
 
           final topPages = pageCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));

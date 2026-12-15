@@ -50,7 +50,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
         color: color,
         letterSpacing: spacing,
         height: height,
-        fontVariations: [FontVariation('wdth', 100 * stretch)],
+        fontVariations: [FontVariation('wdth', 100.0 * stretch)],
       );
 
   @override

@@ -210,7 +210,55 @@ class _WebsiteAnalyticsDashboard extends StatefulWidget {
 }
 
 class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> {
-  int _days = 30;
+  DateTime _rangeStart = DateTime.now().subtract(const Duration(days: 30));
+  DateTime _rangeEnd = DateTime.now();
+  String _granularity = 'day';
+
+  void _setPreset(Duration duration) {
+    final end = DateTime.now();
+    setState(() {
+      _rangeEnd = end;
+      _rangeStart = end.subtract(duration);
+    });
+  }
+
+  Future<void> _chooseCustomRange() async {
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      initialDateRange: DateTimeRange(
+        start: DateTime(_rangeStart.year, _rangeStart.month, _rangeStart.day),
+        end: DateTime(_rangeEnd.year, _rangeEnd.month, _rangeEnd.day)
+            .isAfter(DateTime.now())
+            ? DateTime.now()
+            : DateTime(_rangeEnd.year, _rangeEnd.month, _rangeEnd.day),
+      ),
+      helpText: 'Choisir une période personnalisée',
+      saveText: 'Appliquer',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _rangeStart = DateTime(picked.start.year, picked.start.month, picked.start.day);
+      _rangeEnd = DateTime(picked.end.year, picked.end.month, picked.end.day)
+          .add(const Duration(days: 1));
+    });
+  }
+
+  String get _rangeDescription {
+    final start = MaterialLocalizations.of(context).formatShortDate(_rangeStart);
+    final endDate = _rangeEnd.subtract(const Duration(microseconds: 1));
+    final end = MaterialLocalizations.of(context).formatShortDate(endDate);
+    return '$start – $end';
+  }
+
+  Widget _rangeChip(String label, VoidCallback onTap) => ActionChip(
+    label: Text(label, style: analyticsSans(10, weight: FontWeight.w800)),
+    onPressed: onTap,
+    backgroundColor: Colors.white,
+    side: const BorderSide(color: FycoAnalyticsColors.line),
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+  );
 
   String _label(String path) {
     const labels = {
@@ -289,9 +337,9 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
 
   @override
   Widget build(BuildContext context) {
-    final since = DateTime.now().subtract(Duration(days: _days));
     final visits = FirebaseFirestore.instance.collection('website_analytics')
-      .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(since))
+      .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(_rangeStart))
+      .where('createdAt', isLessThan: Timestamp.fromDate(_rangeEnd))
       .orderBy('createdAt', descending: true).limit(1000).snapshots();
 
     return Scaffold(
@@ -328,7 +376,7 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
           final entries = <String, int>{};
           final sources = <String, int>{};
           final devices = <String, int>{};
-          final daily = <DateTime, int>{};
+          final trafficBuckets = <DateTime, int>{};
 
           for (final doc in docs) {
             final data = doc.data();
@@ -341,8 +389,10 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
             final timestamp = data['createdAt'] as Timestamp?;
             if (timestamp != null) {
               final date = timestamp.toDate();
-              final day = DateTime(date.year, date.month, date.day);
-              daily[day] = (daily[day] ?? 0) + 1;
+              final bucket = _granularity == 'hour'
+                  ? DateTime(date.year, date.month, date.day, date.hour)
+                  : DateTime(date.year, date.month, date.day);
+              trafficBuckets[bucket] = (trafficBuckets[bucket] ?? 0) + 1;
             }
             if (data['isEntryPage'] == true) {
               final entry = (data['entryPath'] ?? path).toString();
@@ -356,9 +406,17 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
           }
 
           final totalEntries = entries.values.fold<int>(0, (a, b) => a + b);
-          final chartValues = List<int>.generate(_days, (i) {
-            final date = DateTime.now().subtract(Duration(days: _days - i - 1));
-            return daily[DateTime(date.year, date.month, date.day)] ?? 0;
+          final step = _granularity == 'hour'
+              ? const Duration(hours: 1)
+              : const Duration(days: 1);
+          DateTime bucketStart(DateTime value) => _granularity == 'hour'
+              ? DateTime(value.year, value.month, value.day, value.hour)
+              : DateTime(value.year, value.month, value.day);
+          final firstBucket = bucketStart(_rangeStart);
+          final lastBucket = bucketStart(_rangeEnd.subtract(const Duration(microseconds: 1)));
+          final bucketCount = lastBucket.difference(firstBucket).inSeconds ~/ step.inSeconds + 1;
+          final chartValues = List<int>.generate(bucketCount.clamp(1, 2200), (i) {
+            return trafficBuckets[firstBucket.add(step * i)] ?? 0;
           });
           final maxDaily = chartValues.fold<int>(0, (a, b) => a > b ? a : b);
 
@@ -378,20 +436,30 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                       Text('Suivez le trafic et découvrez comment vos clients parcourent FYCO.', style: analyticsSans(12, color: FycoAnalyticsColors.inkMuted)),
                     ])),
                     const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: FycoAnalyticsColors.line), borderRadius: BorderRadius.circular(10)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [for (final days in [7, 30, 90])
-                        GestureDetector(
-                          onTap: () => setState(() => _days = days),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-                            decoration: BoxDecoration(color: _days == days ? FycoAnalyticsColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(7)),
-                            child: Text('${days}j', style: analyticsSans(10, weight: FontWeight.w800, color: _days == days ? Colors.white : FycoAnalyticsColors.inkMuted)),
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      alignment: WrapAlignment.end,
+                      children: [
+                        for (final preset in [
+                          ('24h', const Duration(hours: 24)),
+                          ('7j', const Duration(days: 7)),
+                          ('30j', const Duration(days: 30)),
+                          ('90j', const Duration(days: 90)),
+                        ])
+                          _rangeChip(preset.$1, () => _setPreset(preset.$2)),
+                        OutlinedButton.icon(
+                          onPressed: _chooseCustomRange,
+                          icon: const Icon(Icons.calendar_month_outlined, size: 15),
+                          label: const Text('Personnalisé'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: FycoAnalyticsColors.ink,
+                            side: const BorderSide(color: FycoAnalyticsColors.line),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                            textStyle: analyticsSans(10, weight: FontWeight.w800),
                           ),
                         ),
-                      ]),
+                      ],
                     ),
                   ],
                 )),
@@ -409,13 +477,44 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                   return Wrap(spacing: gap, runSpacing: gap, children: cards.map((card) => SizedBox(width: width, child: card)).toList());
                 }),
                 const SizedBox(height: 16),
-                _panel('Évolution du trafic', SizedBox(
-                  height: 190, width: double.infinity,
-                  child: maxDaily == 0 ? _empty('Les premières visites apparaîtront ici.') : CustomPaint(
-                    painter: _AnalyticsChartPainter(values: chartValues, color: const Color(0xFFB58A45), gridColor: FycoAnalyticsColors.line),
-                    child: const SizedBox.expand(),
-                  ),
-                ), subtitle: 'Pages vues par jour · $_days derniers jours'),
+                _panel('Évolution du trafic', Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text('Afficher par', style: analyticsSans(11, weight: FontWeight.w700, color: FycoAnalyticsColors.inkMuted)),
+                        ChoiceChip(
+                          label: const Text('Heure par heure'),
+                          selected: _granularity == 'hour',
+                          onSelected: (_) => setState(() => _granularity = 'hour'),
+                        ),
+                        ChoiceChip(
+                          label: const Text('Jour par jour'),
+                          selected: _granularity == 'day',
+                          onSelected: (_) => setState(() => _granularity = 'day'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 190,
+                      width: double.infinity,
+                      child: chartValues.every((value) => value == 0)
+                          ? _empty('Aucune visite enregistrée sur cette période.')
+                          : CustomPaint(
+                              painter: _AnalyticsChartPainter(
+                                values: chartValues,
+                                color: const Color(0xFFB58A45),
+                                gridColor: FycoAnalyticsColors.line,
+                              ),
+                              child: const SizedBox.expand(),
+                            ),
+                    ),
+                  ],
+                ), subtitle: '${_granularity == 'hour' ? 'Pages vues par heure' : 'Pages vues par jour'} · $_rangeDescription'),
                 const SizedBox(height: 16),
                 LayoutBuilder(builder: (context, constraints) {
                   final left = Column(children: [

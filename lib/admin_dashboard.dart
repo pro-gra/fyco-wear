@@ -84,6 +84,7 @@ class _FycoAdminDashboardState extends State<FycoAdminDashboard> {
             ]),
           ]),
           actions: [
+            _topAction(Icons.analytics_outlined, 'Analytics', () => context.push('/admin/analytics')),
             _topAction(Icons.inventory_2_outlined, 'Produits & stock', () => context.push('/admin/products')),
             const SizedBox(width: 8),
             IconButton(tooltip: 'Déconnexion', onPressed: () => FirebaseAuth.instance.signOut(), icon: const Icon(Icons.logout_rounded, color: ink)),

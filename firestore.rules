@@ -14,6 +14,39 @@ service cloud.firestore {
     // Existing order permissions are retained for compatibility with the current
     // guest checkout and tracking flow. Replace these with validated server-side
     // order creation and private customer/admin reads before production launch.
+
+    // Anonymous storefront page views may be created, but only admins can read them.
+    match /website_analytics/{eventId} {
+      allow create: if
+        request.resource.data.keys().hasAll([
+          'event', 'visitorId', 'sessionId', 'path', 'pageTitle',
+          'entryPath', 'isEntryPage', 'referrerHost', 'device', 'createdAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'event', 'visitorId', 'sessionId', 'path', 'pageTitle',
+          'entryPath', 'isEntryPage', 'referrerHost', 'device', 'createdAt'
+        ]) &&
+        request.resource.data.event == 'page_view' &&
+        request.resource.data.visitorId is string &&
+        request.resource.data.visitorId.size() == 24 &&
+        request.resource.data.sessionId is string &&
+        request.resource.data.sessionId.size() == 24 &&
+        request.resource.data.path is string &&
+        request.resource.data.path.size() <= 120 &&
+        request.resource.data.pageTitle is string &&
+        request.resource.data.pageTitle.size() <= 80 &&
+        request.resource.data.entryPath is string &&
+        request.resource.data.entryPath.size() <= 120 &&
+        request.resource.data.isEntryPage is bool &&
+        request.resource.data.referrerHost is string &&
+        request.resource.data.referrerHost.size() <= 200 &&
+        request.resource.data.device in ['Mobile', 'Tablet', 'Desktop'] &&
+        request.resource.data.createdAt == request.time;
+
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
     match /orders/{orderId} {
       allow read, write: if true;
     }

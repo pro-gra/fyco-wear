@@ -10,6 +10,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'meta_pixel.dart';
+import 'website_analytics.dart';
 
 import 'firebase_options.dart';
 import 'admin_products.dart';
@@ -373,7 +374,7 @@ class FycoCart extends ChangeNotifier {
 // ============================================================================
 
 final GoRouter appRouter = GoRouter(
-  observers: [MetaPixelNavigatorObserver()],
+  observers: [MetaPixelNavigatorObserver(), FycoAnalyticsObserver()],
   routes: [
     GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
     GoRoute(path: '/product', builder: (context, state) => ProductScreen(initialColorId: state.uri.queryParameters['color'])),
@@ -384,6 +385,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
     GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
     GoRoute(path: '/admin', builder: (context, state) => const AdminScreen()),
+    GoRoute(path: '/admin/analytics', builder: (context, state) => const WebsiteAnalyticsScreen()),
     GoRoute(path: '/admin/products', builder: (context, state) => Theme(
       data: ThemeData.light().copyWith(
         scaffoldBackgroundColor: const Color(0xFFF6F3EE),

@@ -804,76 +804,197 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _hero(bool desktop) {
-    final pad = desktop ? 72.0 : 20.0;
+    final height = desktop ? 690.0 : 650.0;
+    final horizontal = desktop ? 76.0 : 22.0;
+
     return SizedBox(
-      height: desktop ? 640 : 520,
+      height: height,
+      width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          FycoImage(FycoImages.hero, alignment: desktop ? const Alignment(0.65, -0.3) : const Alignment(0.85, -0.3)),
+          // Full-bleed campaign photography remains the visual focus.
+          FycoImage(
+            FycoImages.hero,
+            alignment: desktop ? const Alignment(0.68, -0.28) : const Alignment(0.72, -0.22),
+          ),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  FycoColors.background.withOpacity(desktop ? 0.70 : 0.58),
-                  FycoColors.background.withOpacity(desktop ? 0.28 : 0.15),
-                  Colors.transparent,
-                ],
-                stops: [0, desktop ? 0.38 : 0.52, 1],
+                begin: desktop ? Alignment.centerLeft : Alignment.bottomCenter,
+                end: desktop ? Alignment.centerRight : Alignment.topCenter,
+                stops: desktop ? const [0.0, 0.42, 0.76, 1.0] : const [0.0, 0.42, 0.78, 1.0],
+                colors: desktop
+                    ? [
+                        const Color(0xFFF9F6F0).withOpacity(0.96),
+                        const Color(0xFFF9F6F0).withOpacity(0.82),
+                        const Color(0xFFF9F6F0).withOpacity(0.20),
+                        Colors.transparent,
+                      ]
+                    : [
+                        const Color(0xFF171412).withOpacity(0.88),
+                        const Color(0xFF171412).withOpacity(0.60),
+                        const Color(0xFF171412).withOpacity(0.10),
+                        Colors.transparent,
+                      ],
               ),
             ),
           ),
+          if (desktop)
+            Positioned(
+              right: 34,
+              top: 34,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.82),
+                  border: Border.all(color: Colors.white.withOpacity(0.7)),
+                  borderRadius: BorderRadius.circular(40),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(color: FycoColors.success, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 9),
+                    Text('VOTRE NOUVEL ESSENTIEL', style: overline(size: 9, color: FycoColors.ink)),
+                  ],
+                ),
+              ),
+            ),
           Padding(
-            padding: EdgeInsets.fromLTRB(pad, desktop ? 36 : 24, pad, 24),
+            padding: EdgeInsets.fromLTRB(horizontal, desktop ? 44 : 28, horizontal, desktop ? 42 : 30),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: desktop ? 450 : 310),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
- 
-                          const SizedBox(height: 14),
-                          Text(
-                            'Rencontrez votre nouvelle\ncombinaison favorite.',
-                            style: serifDisplay(desktop ? 44 : 30, weight: FontWeight.w500, letterSpacing: -0.7, color: FycoColors.ink, height: 1.08),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Découvrez la FYCO Sculpt Jumpsuit, pensée pour sublimer votre silhouette et révéler votre confiance. Un style à la fois sportif, féminin et élégant.',
-                            style: sans(desktop ? 13.5 : 12, color: FycoColors.inkMuted, height: 1.45),
-                          ),
-                          const SizedBox(height: 22),
-                          FycoButton(
-                            label: 'ACHETEZ MAINTENANT',
-                            icon: Icons.arrow_forward_rounded,
-                            onTap: () => context.push('/product'),
-                          ),
-                        ],
+                const Spacer(),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: desktop ? 570 : 430),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 850),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(
+                        offset: Offset(0, 22 * (1 - value)),
+                        child: child,
                       ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(width: 26, height: 1, color: desktop ? FycoColors.gold : const Color(0xFFE4C58F)),
+                            const SizedBox(width: 10),
+                            Text(
+                              'FYCO SCULPT JUMPSUIT',
+                              style: overline(
+                                size: 10,
+                                color: desktop ? FycoColors.inkMuted : Colors.white.withOpacity(0.88),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: 'Le mouvement,\n', style: serifDisplay(
+                                desktop ? 66 : 43,
+                                weight: FontWeight.w500,
+                                letterSpacing: -1.9,
+                                height: 0.98,
+                                color: desktop ? FycoColors.ink : Colors.white,
+                              )),
+                              TextSpan(text: 'en toute élégance.', style: serifDisplay(
+                                desktop ? 66 : 43,
+                                weight: FontWeight.w400,
+                                letterSpacing: -2.0,
+                                height: 1.0,
+                                color: desktop ? FycoColors.ink : Colors.white,
+                              )),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 390),
+                          child: Text(
+                            'Une silhouette sculptée. Une liberté absolue. Découvrez la combinaison pensée pour vous accompagner avec confiance, du studio au quotidien.',
+                            style: sans(
+                              desktop ? 14 : 13,
+                              color: desktop ? FycoColors.inkMuted : Colors.white.withOpacity(0.88),
+                              height: 1.75,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 30),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            FycoButton(
+                              label: 'DÉCOUVRIR LA COLLECTION',
+                              icon: Icons.arrow_forward_rounded,
+                              onTap: () => context.push('/product'),
+                            ),
+                            if (desktop)
+                              TextButton(
+                                onPressed: () => _goTo(_aboutKey),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: FycoColors.ink,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                                ),
+                                child: Text('EN SAVOIR PLUS', style: overline(size: 9, color: FycoColors.ink)),
+                              ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 10,
-                  runSpacing: 6,
+                SizedBox(height: desktop ? 54 : 34),
+                Row(
                   children: [
-                    Text('COUPE SCULPTANTE', style: overline(color: FycoColors.ink, size: 9.5)),
-                    Container(width: 3.5, height: 3.5, decoration: const BoxDecoration(color: FycoColors.ink, shape: BoxShape.circle)),
-                    Text('DOS NU AUDACIEUX', style: overline(color: FycoColors.ink, size: 9.5)),
-                    Container(width: 3.5, height: 3.5, decoration: const BoxDecoration(color: FycoColors.ink, shape: BoxShape.circle)),
-                    Text('TISSU PREMIUM', style: overline(color: FycoColors.ink, size: 9.5)),
+                    _heroFeature('01', 'COUPE SCULPTANTE', desktop),
+                    const SizedBox(width: 24),
+                    _heroFeature('02', 'MAINTIEN SECONDE PEAU', desktop),
+                    if (desktop) ...[
+                      const SizedBox(width: 24),
+                      _heroFeature('03', 'TISSU PREMIUM', desktop),
+                    ],
                   ],
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _heroFeature(String number, String label, bool desktop) {
+    final color = desktop ? FycoColors.ink : Colors.white;
+    return Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(number, style: sans(9, weight: FontWeight.w700, color: desktop ? FycoColors.gold : const Color(0xFFE4C58F))),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: overline(size: 8, color: color),
             ),
           ),
         ],

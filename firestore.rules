@@ -6,6 +6,12 @@ service cloud.firestore {
     }
 
     // Product information is public; only trusted administrators can change it.
+    // Storefront copy and image overrides are public to read and admin-only to edit.
+    match /storefront_content/{contentId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /store_products/{productId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();

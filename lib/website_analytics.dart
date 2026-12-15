@@ -202,107 +202,133 @@ class WebsiteAnalyticsScreen extends StatelessWidget {
   }
 }
 
-class _WebsiteAnalyticsDashboard extends StatelessWidget {
+class _WebsiteAnalyticsDashboard extends StatefulWidget {
   const _WebsiteAnalyticsDashboard();
 
+  @override
+  State<_WebsiteAnalyticsDashboard> createState() => _WebsiteAnalyticsDashboardState();
+}
+
+class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> {
+  int _days = 30;
+
   String _label(String path) {
-    switch (path) {
-      case '/': return 'Accueil';
-      case '/product': return 'Produit';
-      case '/cart': return 'Panier';
-      case '/checkout': return 'Paiement';
-      case '/auth': return 'Connexion';
-      case '/profile': return 'Mon compte';
-      case '/track/:code': return 'Suivi de commande';
-      case '/success/:code': return 'Confirmation';
-      default: return path;
-    }
+    const labels = {
+      '/': 'Accueil', '/product': 'Produit', '/cart': 'Panier',
+      '/checkout': 'Paiement', '/auth': 'Connexion', '/profile': 'Mon compte',
+      '/track/:code': 'Suivi de commande', '/success/:code': 'Confirmation',
+    };
+    return labels[path] ?? path;
   }
 
-  Widget _metric(String title, String value, IconData icon) {
-    return SizedBox(
-      width: 225,
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: FycoAnalyticsColors.line)),
-        child: Row(children: [
-          Container(width: 42, height: 42, decoration: BoxDecoration(color: FycoAnalyticsColors.surfaceWarm, borderRadius: BorderRadius.circular(8)), child: Icon(icon, color: FycoAnalyticsColors.ink, size: 20)),
-          const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: analyticsSans(10, weight: FontWeight.w700, color: FycoAnalyticsColors.inkMuted)),
-            const SizedBox(height: 4),
-            Text(value, style: analyticsSans(23, weight: FontWeight.w800)),
-          ])),
-        ]),
-      ),
-    );
-  }
+  Widget _panel(String title, Widget child, {String? subtitle}) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(15),
+      border: Border.all(color: FycoAnalyticsColors.line),
+      boxShadow: const [BoxShadow(color: Color(0x07000000), blurRadius: 16, offset: Offset(0, 5))],
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: analyticsSans(14, weight: FontWeight.w800)),
+      if (subtitle != null) ...[
+        const SizedBox(height: 4),
+        Text(subtitle, style: analyticsSans(11, color: FycoAnalyticsColors.inkMuted)),
+      ],
+      const SizedBox(height: 18),
+      child,
+    ]),
+  );
 
-  Widget _sectionCard({required String title, required Widget child}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: FycoAnalyticsColors.line)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: analyticsSans(14, weight: FontWeight.w800)),
-        const SizedBox(height: 14),
-        child,
+  Widget _metric(String title, String value, String note, IconData icon, Color accent) => Container(
+    padding: const EdgeInsets.all(19),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: FycoAnalyticsColors.line),
+      boxShadow: const [BoxShadow(color: Color(0x07000000), blurRadius: 16, offset: Offset(0, 5))],
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(child: Text(title, style: analyticsSans(10, weight: FontWeight.w800, color: FycoAnalyticsColors.inkMuted))),
+        Container(width: 36, height: 36, decoration: BoxDecoration(color: accent.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)), child: Icon(icon, color: accent, size: 19)),
       ]),
-    );
-  }
+      const SizedBox(height: 14),
+      Text(value, style: analyticsSans(29, weight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      Text(note, style: analyticsSans(10, color: FycoAnalyticsColors.inkMuted)),
+    ]),
+  );
 
-  Widget _rankedRows(List<MapEntry<String, int>> entries) {
-    if (entries.isEmpty) return Text('Aucune donn茅e pour le moment.', style: analyticsSans(12, color: FycoAnalyticsColors.inkMuted));
-    return Column(children: entries.take(8).map((e) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(children: [
-        Expanded(child: Text(_label(e.key), style: analyticsSans(12, weight: FontWeight.w600))),
-        Text('${e.value}', style: analyticsSans(12, weight: FontWeight.w800)),
+  Widget _empty(String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 18),
+    child: Center(child: Text(value, style: analyticsSans(12, color: FycoAnalyticsColors.inkMuted))),
+  );
+
+  Widget _ranked(Map<String, int> values) {
+    final rows = values.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    if (rows.isEmpty) return _empty('Aucune donnée pour cette période.');
+    final maxValue = rows.first.value;
+    return Column(children: rows.take(7).map((row) => Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(_label(row.key), style: analyticsSans(12, weight: FontWeight.w600))),
+          Text('\${row.value}', style: analyticsSans(12, weight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 7),
+        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
+          value: row.value / maxValue, minHeight: 6,
+          backgroundColor: FycoAnalyticsColors.surfaceWarm,
+          valueColor: const AlwaysStoppedAnimation(Color(0xFFB58A45)),
+        )),
       ]),
     )).toList());
   }
 
   @override
   Widget build(BuildContext context) {
-    final since = DateTime.now().subtract(const Duration(days: 30));
-    final visits = FirebaseFirestore.instance
-        .collection('website_analytics')
-        .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(since))
-        .orderBy('createdAt', descending: true)
-        .limit(1000)
-        .snapshots();
+    final since = DateTime.now().subtract(Duration(days: _days));
+    final visits = FirebaseFirestore.instance.collection('website_analytics')
+      .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(since))
+      .orderBy('createdAt', descending: true).limit(1000).snapshots();
 
     return Scaffold(
       backgroundColor: FycoAnalyticsColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: FycoAnalyticsColors.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(onPressed: () => context.go('/admin'), icon: const Icon(Icons.arrow_back_ios_new, size: 17, color: FycoAnalyticsColors.ink)),
-        title: Text('Website Analytics', style: analyticsSans(16, weight: FontWeight.w800)),
+        leading: IconButton(onPressed: () => context.go('/admin'), icon: const Icon(Icons.arrow_back, size: 19, color: FycoAnalyticsColors.ink)),
+        title: Text('FYCO / ANALYTICS', style: analyticsSans(12, weight: FontWeight.w900)),
         actions: [
-          TextButton(onPressed: () => FirebaseAuth.instance.signOut(), child: Text('D茅connexion', style: analyticsSans(13, color: FycoAnalyticsColors.ink))),
-
-          const SizedBox(width: 8),
+          TextButton.icon(
+            onPressed: () => FirebaseAuth.instance.signOut(),
+            icon: const Icon(Icons.logout, size: 15),
+            label: Text('Déconnexion', style: analyticsSans(11, weight: FontWeight.w700)),
+            style: TextButton.styleFrom(foregroundColor: FycoAnalyticsColors.ink),
+          ),
+          const SizedBox(width: 12),
         ],
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: visits,
         builder: (context, snap) {
-          if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-          if (snap.hasError) {
-            return Center(child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text('Impossible de charger les statistiques. V茅rifiez les r猫gles Firestore.\n${snap.error}', style: analyticsSans(13, color: FycoAnalyticsColors.danger)),
-            ));
-          }
+          if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFFB58A45)));
+          if (snap.hasError) return Center(child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('Impossible de charger les statistiques.\n\${snap.error}', textAlign: TextAlign.center, style: analyticsSans(13, color: FycoAnalyticsColors.danger)),
+          ));
 
           final docs = snap.data?.docs ?? [];
           final visitorIds = <String>{};
-          final sessionEvents = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
-          final pageCounts = <String, int>{};
-          final entryCounts = <String, int>{};
-          final deviceCounts = <String, int>{};
-          final sourceCounts = <String, int>{};
+          final sessions = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
+          final pages = <String, int>{};
+          final entries = <String, int>{};
+          final sources = <String, int>{};
+          final devices = <String, int>{};
+          final daily = <DateTime, int>{};
 
           for (final doc in docs) {
             final data = doc.data();
@@ -310,115 +336,166 @@ class _WebsiteAnalyticsDashboard extends StatelessWidget {
             final session = (data['sessionId'] ?? '').toString();
             final path = (data['path'] ?? '/').toString();
             if (visitor.isNotEmpty) visitorIds.add(visitor);
-            if (session.isNotEmpty) sessionEvents.putIfAbsent(session, () => []).add(doc);
-            pageCounts[path] = (pageCounts[path] ?? 0) + 1;
+            if (session.isNotEmpty) sessions.putIfAbsent(session, () => []).add(doc);
+            pages[path] = (pages[path] ?? 0) + 1;
+            final timestamp = data['createdAt'] as Timestamp?;
+            if (timestamp != null) {
+              final date = timestamp.toDate();
+              final day = DateTime(date.year, date.month, date.day);
+              daily[day] = (daily[day] ?? 0) + 1;
+            }
             if (data['isEntryPage'] == true) {
               final entry = (data['entryPath'] ?? path).toString();
-              entryCounts[entry] = (entryCounts[entry] ?? 0) + 1;
+              entries[entry] = (entries[entry] ?? 0) + 1;
+              final host = (data['referrerHost'] ?? '').toString();
+              final source = host.isEmpty ? 'Accès direct' : host;
+              sources[source] = (sources[source] ?? 0) + 1;
             }
-            final device = (data['device'] ?? 'Unknown').toString();
-            deviceCounts[device] = (deviceCounts[device] ?? 0) + 1;
-            if (data['isEntryPage'] == true) {
-              final referrer = (data['referrerHost'] ?? '').toString();
-              final source = referrer.isEmpty ? 'Direct / Aucun r茅f茅rent' : referrer;
-              sourceCounts[source] = (sourceCounts[source] ?? 0) + 1;
-            }
+            final device = (data['device'] ?? 'Inconnu').toString();
+            devices[device] = (devices[device] ?? 0) + 1;
           }
 
-          final topPages = pageCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-          final topEntries = entryCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-          final topSources = sourceCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-          final sessions = sessionEvents.entries.toList();
+          final totalEntries = entries.values.fold<int>(0, (a, b) => a + b);
+          final chartValues = List<int>.generate(_days, (i) {
+            final date = DateTime.now().subtract(Duration(days: _days - i - 1));
+            return daily[DateTime(date.year, date.month, date.day)] ?? 0;
+          });
+          final maxDaily = chartValues.fold<int>(0, (a, b) => a > b ? a : b);
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(18),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1180),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('COMPORTEMENT DES VISITEURS', style: analyticsOverline()),
-                  const SizedBox(height: 6),
-                  Text('Comprenez comment les visiteurs d茅couvrent FYCO et naviguent sur le site.', style: analyticsSans(13, color: FycoAnalyticsColors.inkMuted)),
-                  const SizedBox(height: 8),
-                  Text('30 derniers jours 路 Jusqu鈥櫭?1 000 pages vues r茅centes', style: analyticsSans(11, color: FycoAnalyticsColors.inkMuted)),
-                  const SizedBox(height: 18),
-                  Wrap(spacing: 12, runSpacing: 12, children: [
-                    _metric('VISITEURS UNIQUES', '${visitorIds.length}', Icons.people_outline),
-                    _metric('PAGES VUES', '${docs.length}', Icons.visibility_outlined),
-                    _metric('SESSIONS', '${sessionEvents.length}', Icons.route_outlined),
-                    _metric('PAGES D鈥橢NTR脡E', '${entryCounts.values.fold<int>(0, (a, b) => a + b)}', Icons.login_outlined),
-                  ]),
-                  const SizedBox(height: 18),
-                  LayoutBuilder(builder: (context, constraints) {
-                    if (constraints.maxWidth >= 980) {
-                      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: _sectionCard(title: 'Pages les plus consult茅es', child: _rankedRows(topPages))),
-                        const SizedBox(width: 12),
-                        Expanded(child: _sectionCard(title: 'Pages d鈥檈ntr茅e', child: _rankedRows(topEntries))),
-                        const SizedBox(width: 12),
-                        Expanded(child: _sectionCard(title: 'Sources de trafic', child: _rankedRows(topSources))),
-                      ]);
+            padding: const EdgeInsets.fromLTRB(22, 14, 22, 36),
+            child: Center(child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1240),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                LayoutBuilder(builder: (context, constraints) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('TABLEAU DE BORD', style: analyticsOverline()),
+                      const SizedBox(height: 8),
+                      Text('Votre boutique, en un coup d’œil.', style: analyticsSans(constraints.maxWidth < 500 ? 21 : 26, weight: FontWeight.w800)),
+                      const SizedBox(height: 5),
+                      Text('Suivez le trafic et découvrez comment vos clients parcourent FYCO.', style: analyticsSans(12, color: FycoAnalyticsColors.inkMuted)),
+                    ])),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(color: Colors.white, border: Border.all(color: FycoAnalyticsColors.line), borderRadius: BorderRadius.circular(10)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [for (final days in [7, 30, 90])
+                        GestureDetector(
+                          onTap: () => setState(() => _days = days),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                            decoration: BoxDecoration(color: _days == days ? FycoAnalyticsColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(7)),
+                            child: Text('\${days}j', style: analyticsSans(10, weight: FontWeight.w800, color: _days == days ? Colors.white : FycoAnalyticsColors.inkMuted)),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ],
+                )),
+                const SizedBox(height: 23),
+                LayoutBuilder(builder: (context, constraints) {
+                  final count = constraints.maxWidth < 540 ? 1 : constraints.maxWidth < 850 ? 2 : 4;
+                  final gap = 12.0;
+                  final width = (constraints.maxWidth - gap * (count - 1)) / count;
+                  final cards = [
+                    _metric('VISITEURS UNIQUES', '\${visitorIds.length}', 'Personnes distinctes', Icons.people_alt_outlined, const Color(0xFFB58A45)),
+                    _metric('PAGES VUES', '\${docs.length}', 'Consultations enregistrées', Icons.visibility_outlined, const Color(0xFF29231F)),
+                    _metric('SESSIONS', '\${sessions.length}', 'Visites sur la boutique', Icons.route_outlined, const Color(0xFF758B78)),
+                    _metric('PAGES D’ENTRÉE', '$totalEntries', 'Première page consultée', Icons.login_rounded, const Color(0xFF9A806B)),
+                  ];
+                  return Wrap(spacing: gap, runSpacing: gap, children: cards.map((card) => SizedBox(width: width, child: card)).toList());
+                }),
+                const SizedBox(height: 16),
+                _panel('Évolution du trafic', SizedBox(
+                  height: 190, width: double.infinity,
+                  child: maxDaily == 0 ? _empty('Les premières visites apparaîtront ici.') : CustomPaint(
+                    painter: _AnalyticsChartPainter(values: chartValues, color: const Color(0xFFB58A45), gridColor: FycoAnalyticsColors.line),
+                    child: const SizedBox.expand(),
+                  ),
+                ), subtitle: 'Pages vues par jour · \$_days derniers jours'),
+                const SizedBox(height: 16),
+                LayoutBuilder(builder: (context, constraints) {
+                  final left = Column(children: [
+                    _panel('Pages les plus consultées', _ranked(pages), subtitle: 'Les contenus qui attirent le plus l’attention'),
+                    const SizedBox(height: 16),
+                    _panel('Pages de destination', _ranked(entries), subtitle: 'Première page visitée lors d’une session'),
+                  ]);
+                  final right = Column(children: [
+                    _panel('Origine des visiteurs', _ranked(sources), subtitle: 'Sites référents et accès directs'),
+                    const SizedBox(height: 16),
+                    _panel('Appareils utilisés', devices.isEmpty ? _empty('Les appareils apparaîtront avec les prochaines visites.') : Column(children: (devices.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).map((entry) {
+                      final percent = docs.isEmpty ? 0 : (entry.value / docs.length * 100).round();
+                      final icon = entry.key == 'Mobile' ? Icons.smartphone : entry.key == 'Tablet' ? Icons.tablet_mac : Icons.laptop_mac;
+                      return Padding(padding: const EdgeInsets.only(bottom: 13), child: Row(children: [
+                        Icon(icon, size: 18, color: FycoAnalyticsColors.inkMuted),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(entry.key, style: analyticsSans(12, weight: FontWeight.w600))),
+                        Text('$percent%', style: analyticsSans(12, weight: FontWeight.w800)),
+                        const SizedBox(width: 10),
+                        SizedBox(width: 65, child: ClipRRect(borderRadius: BorderRadius.circular(10), child: LinearProgressIndicator(value: percent / 100, minHeight: 6, backgroundColor: FycoAnalyticsColors.surfaceWarm, valueColor: const AlwaysStoppedAnimation(Color(0xFF758B78))))),
+                      ]));
+                    }).toList()), subtitle: 'Répartition des consultations'),
+                  ]);
+                  if (constraints.maxWidth >= 820) return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: left), const SizedBox(width: 16), Expanded(child: right)]);
+                  return Column(children: [left, right]);
+                }),
+                const SizedBox(height: 16),
+                _panel('Parcours récents', sessions.isEmpty ? _empty('Les parcours apparaîtront dès les premières visites.') : Column(
+                  children: (sessions.entries.toList()..sort((a, b) {
+                    DateTime latest(MapEntry<String, List<QueryDocumentSnapshot<Map<String, dynamic>>> e) {
+                      var result = DateTime.fromMillisecondsSinceEpoch(0);
+                      for (final doc in e.value) {
+                        final date = (doc.data()['createdAt'] as Timestamp?)?.toDate();
+                        if (date != null && date.isAfter(result)) result = date;
+                      }
+                      return result;
                     }
-                    return Column(children: [
-                      _sectionCard(title: 'Pages les plus consult茅es', child: _rankedRows(topPages)),
-                      const SizedBox(height: 14),
-                      _sectionCard(title: 'Pages d鈥檈ntr茅e', child: _rankedRows(topEntries)),
-                      const SizedBox(height: 14),
-                      _sectionCard(title: 'Sources de trafic', child: _rankedRows(topSources)),
-                    ]);
-                  }),
-                  const SizedBox(height: 14),
-                  _sectionCard(
-                    title: 'Parcours r茅cents des visiteurs',
-                    child: sessions.isEmpty
-                        ? Text('Les parcours appara卯tront d猫s les premi猫res visites.', style: analyticsSans(12, color: FycoAnalyticsColors.inkMuted))
-                        : Column(children: sessions.take(15).map((entry) {
-                            final events = entry.value..sort((a, b) {
-                              final at = a.data()['createdAt'] as Timestamp?;
-                              final bt = b.data()['createdAt'] as Timestamp?;
-                              if (at == null || bt == null) return 0;
-                              return at.compareTo(bt);
-                            });
-                            final first = events.first.data();
-                            final last = events.last.data();
-                            final firstTime = (first['createdAt'] as Timestamp?)?.toDate();
-                            final timeLabel = firstTime == null ? 'R茅cemment' : MaterialLocalizations.of(context).formatShortDate(firstTime);
-                            final pathLabels = events.map((e) => _label((e.data()['path'] ?? '/').toString())).toList();
-                            return Container(
-                              width: double.infinity,
-                              margin: const EdgeInsets.only(bottom: 10),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(color: FycoAnalyticsColors.background, borderRadius: BorderRadius.circular(6)),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Row(children: [
-                                  Expanded(child: Text('Visiteur ${entry.key.substring(0, entry.key.length > 8 ? 8 : entry.key.length)} 路 $timeLabel', style: analyticsSans(11, weight: FontWeight.w800))),
-                                  Text('${events.length} pages', style: analyticsSans(10, weight: FontWeight.w700, color: FycoAnalyticsColors.inkMuted)),
-                                ]),
-                                const SizedBox(height: 8),
-                                Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                                  for (var i = 0; i < pathLabels.length; i++) ...[
-                                    if (i > 0) Icon(Icons.chevron_right, size: 14, color: FycoAnalyticsColors.inkMuted),
-                                    Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4), border: Border.all(color: FycoAnalyticsColors.line)), child: Text(pathLabels[i], style: analyticsSans(10, weight: FontWeight.w600))),
-                                  ],
-                                ]),
-                                const SizedBox(height: 4),
-                                Text('Entr茅e : ${_label((first['entryPath'] ?? first['path'] ?? '/').toString())} 路 Appareil : ${last['device'] ?? 'Inconnu'}', style: analyticsSans(10, color: FycoAnalyticsColors.inkMuted)),
-                              ]),
-                            );
-                          }).toList()),
-                  ),
-                  const SizedBox(height: 14),
-                  _sectionCard(
-                    title: 'Appareils',
-                    child: Row(children: deviceCounts.entries.map((e) => Expanded(child: Column(children: [
-                      Text('${e.value}', style: analyticsSans(20, weight: FontWeight.w800)),
-                      Text(e.key, style: analyticsSans(11, color: FycoAnalyticsColors.inkMuted)),
-                    ]))).toList()),
-                  ),
-                  const SizedBox(height: 20),
-                ]),
-              ),
-            ),
+                    return latest(b).compareTo(latest(a));
+                  })).take(12).map((entry) {
+                    final events = entry.value.toList()..sort((a, b) {
+                      final aDate = (a.data()['createdAt'] as Timestamp?)?.toDate();
+                      final bDate = (b.data()['createdAt'] as Timestamp?)?.toDate();
+                      if (aDate == null || bDate == null) return 0;
+                      return aDate.compareTo(bDate);
+                    });
+                    final first = events.first.data();
+                    final last = events.last.data();
+                    final date = (first['createdAt'] as Timestamp?)?.toDate();
+                    final dateLabel = date == null ? 'Récemment' : MaterialLocalizations.of(context).formatShortDate(date);
+                    final paths = events.map((e) => _label((e.data()['path'] ?? '/').toString())).toList();
+                    final id = entry.key;
+                    return Container(
+                      width: double.infinity, margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(color: FycoAnalyticsColors.background, borderRadius: BorderRadius.circular(11)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          const Icon(Icons.person_outline, size: 18, color: FycoAnalyticsColors.inkMuted),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text('Visiteur \${id.substring(0, id.length > 8 ? 8 : id.length)}', style: analyticsSans(11, weight: FontWeight.w800))),
+                          Text(dateLabel, style: analyticsSans(10, color: FycoAnalyticsColors.inkMuted)),
+                          const SizedBox(width: 10),
+                          Text('\${events.length} page(s)', style: analyticsSans(10, weight: FontWeight.w800)),
+                        ]),
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 5, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          for (var i = 0; i < paths.length; i++) ...[
+                            if (i > 0) const Icon(Icons.chevron_right, size: 14, color: FycoAnalyticsColors.inkMuted),
+                            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(7), border: Border.all(color: FycoAnalyticsColors.line)), child: Text(paths[i], style: analyticsSans(10, weight: FontWeight.w600))),
+                          ],
+                        ]),
+                        const SizedBox(height: 8),
+                        Text('Entrée : \${_label((first['entryPath'] ?? first['path'] ?? '/').toString())}  ·  Appareil : \${last['device'] ?? 'Inconnu'}', style: analyticsSans(10, color: FycoAnalyticsColors.inkMuted)),
+                      ]),
+                    );
+                  }).toList(),
+                ), subtitle: 'Navigation observée pour les dernières sessions'),
+                const SizedBox(height: 20),
+                Center(child: Text('FYCO · ANALYTICS · DONNÉES ANONYMISÉES', style: analyticsSans(9, weight: FontWeight.w800, color: FycoAnalyticsColors.inkMuted))),
+              ]),
+            )),
           );
         },
       ),
@@ -426,4 +503,51 @@ class _WebsiteAnalyticsDashboard extends StatelessWidget {
   }
 }
 
-// ============================================================================
+class _AnalyticsChartPainter extends CustomPainter {
+  const _AnalyticsChartPainter({required this.values, required this.color, required this.gridColor});
+  final List<int> values;
+  final Color color;
+  final Color gridColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty) return;
+    const left = 8.0, right = 8.0, top = 12.0, bottom = 22.0;
+    final width = size.width - left - right;
+    final height = size.height - top - bottom;
+    final maxValue = values.fold<int>(1, (a, b) => a > b ? a : b).toDouble();
+    final grid = Paint()..color = gridColor..strokeWidth = 1;
+    for (var i = 0; i < 4; i++) {
+      final y = top + height * i / 3;
+      canvas.drawLine(Offset(left, y), Offset(size.width - right, y), grid);
+    }
+    final points = <Offset>[];
+    for (var i = 0; i < values.length; i++) {
+      final x = values.length == 1 ? left + width / 2 : left + width * i / (values.length - 1);
+      final y = top + height - values[i] / maxValue * height;
+      points.add(Offset(x, y));
+    }
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final p = points[i - 1], q = points[i], mid = (p.dx + q.dx) / 2;
+      path.cubicTo(mid, p.dy, mid, q.dy, q.dx, q.dy);
+    }
+    final fill = Path.from(path)..lineTo(points.last.dx, top + height)..lineTo(points.first.dx, top + height)..close();
+    canvas.drawPath(fill, Paint()..shader = LinearGradient(colors: [color.withValues(alpha: .2), color.withValues(alpha: .01)], begin: Alignment.topCenter, end: Alignment.bottomCenter).createShader(Rect.fromLTWH(left, top, width, height)));
+    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.stroke..strokeWidth = 2.5..strokeCap = StrokeCap.round);
+    final dots = Paint()..color = color;
+    for (final point in points) {
+      canvas.drawCircle(point, values.length > 45 ? 1.6 : 2.5, dots);
+    }
+    final labels = ['Début', 'Milieu', 'Récent'];
+    for (var i = 0; i < labels.length; i++) {
+      final painter = TextPainter(text: TextSpan(text: labels[i], style: TextStyle(fontFamily: 'Arial', fontSize: 9, color: FycoAnalyticsColors.inkMuted)), textDirection: TextDirection.ltr)..layout();
+      final x = left + width * i / 2 - painter.width / 2;
+      painter.paint(canvas, Offset(x.clamp(0, size.width - painter.width), size.height - 14));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AnalyticsChartPainter oldDelegate) =>
+      oldDelegate.values != values || oldDelegate.color != color || oldDelegate.gridColor != gridColor;
+}

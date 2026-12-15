@@ -275,7 +275,7 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(_label(row.key), style: analyticsSans(12, weight: FontWeight.w600))),
-          Text('\${row.value}', style: analyticsSans(12, weight: FontWeight.w800)),
+          Text('${row.value}', style: analyticsSans(12, weight: FontWeight.w800)),
         ]),
         const SizedBox(height: 7),
         ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
@@ -318,7 +318,7 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
           if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator(color: Color(0xFFB58A45)));
           if (snap.hasError) return Center(child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Impossible de charger les statistiques.\n\${snap.error}', textAlign: TextAlign.center, style: analyticsSans(13, color: FycoAnalyticsColors.danger)),
+            child: Text('Impossible de charger les statistiques.\n${snap.error}', textAlign: TextAlign.center, style: analyticsSans(13, color: FycoAnalyticsColors.danger)),
           ));
 
           final docs = snap.data?.docs ?? [];
@@ -388,7 +388,7 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                             duration: const Duration(milliseconds: 160),
                             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
                             decoration: BoxDecoration(color: _days == days ? FycoAnalyticsColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(7)),
-                            child: Text('\${days}j', style: analyticsSans(10, weight: FontWeight.w800, color: _days == days ? Colors.white : FycoAnalyticsColors.inkMuted)),
+                            child: Text('${days}j', style: analyticsSans(10, weight: FontWeight.w800, color: _days == days ? Colors.white : FycoAnalyticsColors.inkMuted)),
                           ),
                         ),
                       ]),
@@ -401,9 +401,9 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                   final gap = 12.0;
                   final width = (constraints.maxWidth - gap * (count - 1)) / count;
                   final cards = [
-                    _metric('VISITEURS UNIQUES', '\${visitorIds.length}', 'Personnes distinctes', Icons.people_alt_outlined, const Color(0xFFB58A45)),
-                    _metric('PAGES VUES', '\${docs.length}', 'Consultations enregistrées', Icons.visibility_outlined, const Color(0xFF29231F)),
-                    _metric('SESSIONS', '\${sessions.length}', 'Visites sur la boutique', Icons.route_outlined, const Color(0xFF758B78)),
+                    _metric('VISITEURS UNIQUES', '${visitorIds.length}', 'Personnes distinctes', Icons.people_alt_outlined, const Color(0xFFB58A45)),
+                    _metric('PAGES VUES', '${docs.length}', 'Consultations enregistrées', Icons.visibility_outlined, const Color(0xFF29231F)),
+                    _metric('SESSIONS', '${sessions.length}', 'Visites sur la boutique', Icons.route_outlined, const Color(0xFF758B78)),
                     _metric('PAGES D’ENTRÉE', '$totalEntries', 'Première page consultée', Icons.login_rounded, const Color(0xFF9A806B)),
                   ];
                   return Wrap(spacing: gap, runSpacing: gap, children: cards.map((card) => SizedBox(width: width, child: card)).toList());
@@ -415,7 +415,7 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                     painter: _AnalyticsChartPainter(values: chartValues, color: const Color(0xFFB58A45), gridColor: FycoAnalyticsColors.line),
                     child: const SizedBox.expand(),
                   ),
-                ), subtitle: 'Pages vues par jour · \$_days derniers jours'),
+                ), subtitle: 'Pages vues par jour · $_days derniers jours'),
                 const SizedBox(height: 16),
                 LayoutBuilder(builder: (context, constraints) {
                   final left = Column(children: [
@@ -474,10 +474,10 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                         Row(children: [
                           const Icon(Icons.person_outline, size: 18, color: FycoAnalyticsColors.inkMuted),
                           const SizedBox(width: 8),
-                          Expanded(child: Text('Visiteur \${id.substring(0, id.length > 8 ? 8 : id.length)}', style: analyticsSans(11, weight: FontWeight.w800))),
+                          Expanded(child: Text('Visiteur ${id.substring(0, id.length > 8 ? 8 : id.length)}', style: analyticsSans(11, weight: FontWeight.w800))),
                           Text(dateLabel, style: analyticsSans(10, color: FycoAnalyticsColors.inkMuted)),
                           const SizedBox(width: 10),
-                          Text('\${events.length} page(s)', style: analyticsSans(10, weight: FontWeight.w800)),
+                          Text('${events.length} page(s)', style: analyticsSans(10, weight: FontWeight.w800)),
                         ]),
                         const SizedBox(height: 10),
                         Wrap(spacing: 5, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
@@ -487,7 +487,7 @@ class _WebsiteAnalyticsDashboardState extends State<_WebsiteAnalyticsDashboard> 
                           ],
                         ]),
                         const SizedBox(height: 8),
-                        Text('Entrée : \${_label((first['entryPath'] ?? first['path'] ?? '/').toString())}  ·  Appareil : \${last['device'] ?? 'Inconnu'}', style: analyticsSans(10, color: FycoAnalyticsColors.inkMuted)),
+                        Text('Entrée : ${_label((first['entryPath'] ?? first['path'] ?? '/').toString())}  ·  Appareil : ${last['device'] ?? 'Inconnu'}', style: analyticsSans(10, color: FycoAnalyticsColors.inkMuted)),
                       ]),
                     );
                   }).toList(),

@@ -279,12 +279,15 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: TextField(controller: _images[key], keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'Paste an image URL (https://...)', border: OutlineInputBorder(), isDense: true))),
         const SizedBox(width: 6),
-        IconButton(
-          tooltip: 'Upload image from this device',
-          onPressed: _uploadingImages[key] == true ? null : () => _uploadImage(key),
-          icon: _uploadingImages[key] == true
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.upload_file_outlined),
+        SizedBox(
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: _uploadingImages[key] == true ? null : () => _uploadImage(key),
+            icon: _uploadingImages[key] == true
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.upload_file_outlined),
+            label: Text(_uploadingImages[key] == true ? 'Uploading…' : 'Upload from device'),
+          ),
         ),
         const SizedBox(width: 6),
         SizedBox(width: 82, height: 64, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: AnimatedBuilder(

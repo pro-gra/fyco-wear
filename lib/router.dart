@@ -850,21 +850,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 118,
-                  left: 52,
-                  right: 52,
-                  child: Row(
-                    children: [
-                      const Spacer(),
-                      Text('STUDIO / MOROCCO', style: overline(size: 9, color: FycoColors.inkMuted)),
-                      const SizedBox(width: 22),
-                      Container(width: 5, height: 5, decoration: const BoxDecoration(color: FycoColors.success, shape: BoxShape.circle)),
-                      const SizedBox(width: 7),
-                      Text('COLLECTION 01', style: overline(size: 9, color: FycoColors.ink)),
-                    ],
-                  ),
-                ),
-                Positioned(
                   left: 76,
                   top: 0,
                   bottom: 0,
@@ -943,15 +928,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 Positioned(
-                  right: 34,
-                  bottom: 26,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    color: const Color(0xFF0D0D0D),
-                    child: Text('01 / SCULPT JUMPSUIT', style: overline(size: 9, color: Colors.white)),
-                  ),
-                ),
-                Positioned(
                   left: 52,
                   right: 52,
                   bottom: 28,
@@ -991,14 +967,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Color(0xFFEAEAEA),
                       ],
                     ),
-                  ),
-                ),
-                Positioned(
-                  top: 92,
-                  right: 20,
-                  child: Text(
-                    'COLLECTION 01',
-                    style: overline(size: 8, color: FycoColors.ink),
                   ),
                 ),
                 Positioned(

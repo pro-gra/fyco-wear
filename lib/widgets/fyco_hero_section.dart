@@ -171,7 +171,7 @@ class _FycoHeroSectionState extends State<FycoHeroSection>
               Positioned(
                 left: 0,
                 bottom: 0,
-                width: math.min(width * .29, 390),
+                width: math.min(width * .29, 390.0).toDouble(),
                 height: height * .39,
                 child: Image.asset(
                   'assets/images/left_table_prop.png',
@@ -652,7 +652,7 @@ class _DashedScrollPainter extends CustomPainter {
       ..strokeWidth = 1;
     const dash = 4.0;
     for (var x = 0.0; x < size.width; x += dash * 2) {
-      canvas.drawLine(Offset(x, size.height / 2), Offset(math.min(x + dash, size.width), size.height / 2), line);
+      canvas.drawLine(Offset(x, size.height / 2), Offset(math.min(x + dash, size.width).toDouble(), size.height / 2), line);
     }
     canvas.drawCircle(Offset(size.width / 2, size.height / 2), 3, Paint()..color = const Color(0xFF1A1A1A));
   }

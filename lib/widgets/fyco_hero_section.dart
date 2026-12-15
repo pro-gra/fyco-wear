@@ -150,7 +150,7 @@ class _FycoHeroSectionState extends State<FycoHeroSection>
                     Align(
                       alignment: Alignment.bottomCenter,
                       child: Image.asset(
-                        'assets/images/hero_model_cutout.png',
+                        'assets/images/orchid/hero-section.png',
                         fit: BoxFit.contain,
                         alignment: Alignment.bottomCenter,
                         errorBuilder: (context, error, stack) => Image.asset(
@@ -252,27 +252,36 @@ class _FycoNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (compact) {
-      return Row(
-        children: [
-          _NavPill(
-            label: 'FYCO  ☰',
-            onTap: () => _showMenu(context),
-            compact: true,
+      // Scale the complete pill group as one unit on very narrow phones.
+      // This prevents a horizontal RenderFlex overflow without hiding actions.
+      return Align(
+        alignment: Alignment.topCenter,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _NavPill(
+                label: 'FYCO  ☰',
+                onTap: () => _showMenu(context),
+                compact: true,
+              ),
+              const SizedBox(width: 18),
+              _NavPill(
+                label: 'panier',
+                onTap: () => onNavigate('/cart'),
+                compact: true,
+              ),
+              const SizedBox(width: 6),
+              _NavPill(
+                label: 'acheter →',
+                onTap: () => onNavigate('/product'),
+                compact: true,
+                dark: true,
+              ),
+            ],
           ),
-          const Spacer(),
-          _NavPill(
-            label: 'panier',
-            onTap: () => onNavigate('/cart'),
-            compact: true,
-          ),
-          const SizedBox(width: 6),
-          _NavPill(
-            label: 'acheter →',
-            onTap: () => onNavigate('/product'),
-            compact: true,
-            dark: true,
-          ),
-        ],
+        ),
       );
     }
 
@@ -556,8 +565,8 @@ class _CardContents extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final small = compact;
-    final titleSize = small ? 6.2 : 8;
-    final bodySize = small ? 5.5 : 7;
+    final titleSize = small ? 6.2 : 8.0;
+    final bodySize = small ? 5.5 : 7.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -580,7 +589,7 @@ class _CardContents extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(3),
                 child: Image.asset(
-                  'assets/images/hero_model_cutout.png',
+                  'assets/images/orchid/hero-section.png',
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(
                     color: const Color(0xFFE8DDD0),

@@ -851,7 +851,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 Positioned(
-                  top: 34,
+                  top: 118,
                   left: 52,
                   right: 52,
                   child: Row(
@@ -990,7 +990,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               Positioned(
-                top: 20,
+                top: 116,
                 right: 20,
                 child: Text('COLLECTION 01', style: overline(size: 8, color: FycoColors.ink)),
               ),

@@ -953,7 +953,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 FycoImage(
                   FycoImages.hero,
-                  alignment: const Alignment(0.66, -0.18),
+                  alignment: const Alignment(0.82, -0.18),
                 ),
                 DecoratedBox(
                   decoration: BoxDecoration(

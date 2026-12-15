@@ -670,7 +670,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 controller: _scroll,
                 child: Column(
                   children: [
-                    const SizedBox(height: 104), // 32px (barre annonce) + 72px (nav)
                     _hero(desktop),
                     _viewPanels(desktop),
                     _colorsSection(desktop),
@@ -704,9 +703,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       height: 72,
       padding: EdgeInsets.symmetric(horizontal: desktop ? 48 : 16),
-      decoration: BoxDecoration(
-        color: FycoColors.background.withOpacity(0.96),
-        border: const Border(bottom: BorderSide(color: FycoColors.line, width: 0.8)),
+      decoration: const BoxDecoration(
+        color: Colors.transparent,
       ),
       child: Row(
         children: [
@@ -858,7 +856,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   right: 52,
                   child: Row(
                     children: [
-                      Text('FYCO', style: logoStyle(17)),
                       const Spacer(),
                       Text('STUDIO / MOROCCO', style: overline(size: 9, color: FycoColors.inkMuted)),
                       const SizedBox(width: 22),
@@ -938,8 +935,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 18),
-                                Text('449 MAD', style: sans(12, weight: FontWeight.w700, color: FycoColors.ink)),
                               ],
                             ),
                           ],
@@ -996,15 +991,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Positioned(
                 top: 20,
-                left: 20,
                 right: 20,
-                child: Row(
-                  children: [
-                    Text('FYCO', style: logoStyle(18)),
-                    const Spacer(),
-                    Text('COLLECTION 01', style: overline(size: 8, color: FycoColors.ink)),
-                  ],
-                ),
+                child: Text('COLLECTION 01', style: overline(size: 8, color: FycoColors.ink)),
               ),
               Positioned(
                 top: heroHeight * 0.53,
@@ -1049,8 +1037,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 14),
-                        Text('449\nMAD', textAlign: TextAlign.right, style: sans(11, weight: FontWeight.w700, color: FycoColors.ink, height: 1.25)),
                       ],
                     ),
                   ],

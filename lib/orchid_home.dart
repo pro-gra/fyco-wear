@@ -142,10 +142,10 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
   }
 
   Widget _hero(bool phone, double u, Size media) {
-    final double panelHeight = (phone ? math.max(820.0 * u, media.height) : 924.0 * u).toDouble();
+    final double panelHeight = (phone ? math.max(820.0.0 * u, media.height) : 924.0.0 * u).toDouble();
     final fade = CurvedAnimation(parent: _intro, curve: Curves.easeOutCubic);
     return SizedBox(
-      height: panelHeight + (phone ? 0.0 : 32.0.0 * u),
+      height: panelHeight + (phone ? 0.0 : 32.0.0.0 * u),
       child: Padding(
         padding: EdgeInsets.only(top: (phone ? 0.0 : 16.0) * u),
         child: _panel(
@@ -169,7 +169,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
                 ),
               ),
               Positioned(
-                top: -1.0 * u,
+                top: -1.0.0 * u,
                 left: (w - (phone ? 200.0 : 560.0) * u) / 2,
                 width: (phone ? 200.0 : 560.0) * u,
                 height: (phone ? 34.0 : 61.0) * u,
@@ -180,45 +180,45 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: Text('FYCO', style: _archivo(phone ? 19.0 * u : 33.0 * u,
+                  child: Text('FYCO', style: _archivo(phone ? 19.0.0 * u : 33.0.0 * u,
                       weight: FontWeight.w400, spacing: (phone ? 3.8 : 6.6) * u)),
                 ),
               ),
               if (!phone)
                 Positioned(
                   left: 40.0 * media.width / 1440.0,
-                  top: 33.0 * u,
+                  top: 33.0.0 * u,
                   child: FadeTransition(opacity: fade, child: _navLinks(u, false)),
                 )
               else
                 Positioned(
-                  left: 16.0 * u,
-                  top: 20.0 * u,
+                  left: 16.0.0 * u,
+                  top: 20.0.0 * u,
                   child: FadeTransition(opacity: fade, child: _navLinks(u, true)),
                 ),
               if (!phone)
                 Positioned(
                   right: 41.0 * media.width / 1440.0,
-                  top: 17.0 * u,
+                  top: 17.0.0 * u,
                   child: FadeTransition(
                     opacity: fade,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       _navText('SEASONAL', u),
-                      SizedBox(width: 31.0 * u),
+                      SizedBox(width: 31.0.0 * u),
                       _navText('ACCESSORIES', u),
-                      SizedBox(width: 20.0 * u),
+                      SizedBox(width: 20.0.0 * u),
                       _darkPill('SIGN  IN / UP', u, onTap: () => context.push('/auth')),
-                      SizedBox(width: 10.0 * u),
-                      _lockButton(44.0 * u, 15.0 * u, () => context.push('/auth')),
+                      SizedBox(width: 10.0.0 * u),
+                      _lockButton(44.0.0 * u, 15.0.0 * u, () => context.push('/auth')),
                     ]),
                   ),
                 )
               else
                 Positioned(
-                  right: 10.0 * u,
-                  top: 8.0 * u,
+                  right: 10.0.0 * u,
+                  top: 8.0.0 * u,
                   child: FadeTransition(opacity: fade,
-                      child: _lockButton(34.0 * u, 13.0 * u, () => context.push('/auth'))),
+                      child: _lockButton(34.0.0 * u, 13.0.0 * u, () => context.push('/auth'))),
                 ),
               Positioned.fill(
                 child: IgnorePointer(
@@ -232,8 +232,12 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
                 height: panelHeight,
                 child: FadeTransition(
                   opacity: fade,
-                  child: Transform.translate(
-                    offset: Offset(0, (phone ? -150 : -236) * u * (1 - _intro.value)),
+                  child: AnimatedBuilder(
+                    animation: _intro,
+                    builder: (context, child) => Transform.translate(
+                      offset: Offset(0, (phone ? -150.0 : -236.0) * u * (1 - _intro.value)),
+                      child: child,
+                    ),
                     child: _safeImage(_heroAsset, fit: BoxFit.contain,
                         fallback: _AthletePlaceholder(scale: u)),
                   ),
@@ -254,27 +258,27 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
                   children: [
                     _darkPill('SHOP NOW', u, onTap: _shop,
                         height: (phone ? 38.0 : 44.0) * u, fontSize: (phone ? 11.5 : 13.5) * u),
-                    SizedBox(width: 8.0 * u),
+                    SizedBox(width: 8.0.0 * u),
                     _lightPill('EXPLORE ALL', u, onTap: _shop,
                         height: (phone ? 38.0 : 44.0) * u, fontSize: (phone ? 11.5 : 13.5) * u),
                   ],
                 )),
               ),
               if (!phone) ...[
-                Positioned(left: 40.0 * media.width / 1440.0, top: 578.0 * u,
+                Positioned(left: 40.0 * media.width / 1440.0, top: 578.0.0 * u,
                     child: FadeTransition(opacity: fade, child: _avatars(u))),
-                Positioned(left: 40.0 * media.width / 1440.0, top: 668.0 * u, width: 262.0 * u,
+                Positioned(left: 40.0 * media.width / 1440.0, top: 668.0.0 * u, width: 262.0.0 * u,
                     child: FadeTransition(opacity: fade, child: Text(
                       'Soft knit layers that move with every single rep. Our orchid winter drop keeps you warm on dark runs and late gym sessions.',
-                      style: _archivo(14.2.0 * u, color: _muted, height: 1.52, spacing: -.14.0 * u),
+                      style: _archivo(14.2.0.0 * u, color: _muted, height: 1.52, spacing: -.14.0.0 * u),
                     ))),
-                Positioned(right: 42.0 * media.width / 1440.0, top: 617.0 * u,
-                    width: 280.0 * u, height: 187.0 * u,
+                Positioned(right: 42.0 * media.width / 1440.0, top: 617.0.0 * u,
+                    width: 280.0.0 * u, height: 187.0.0 * u,
                     child: FadeTransition(opacity: fade, child: _videoCard(u))),
               ] else ...[
-                Positioned(left: 14.0 * u, bottom: 150.0 * u,
-                    child: FadeTransition(opacity: fade, child: _avatars(u, size: 34.0 * u, overlap: 10.0 * u))),
-                Positioned(right: 12.0 * u, bottom: 16.0 * u, width: 128.0 * u, height: 86.0 * u,
+                Positioned(left: 14.0.0 * u, bottom: 150.0.0 * u,
+                    child: FadeTransition(opacity: fade, child: _avatars(u, size: 34.0.0 * u, overlap: 10.0.0 * u))),
+                Positioned(right: 12.0.0 * u, bottom: 16.0.0 * u, width: 128.0.0 * u, height: 86.0.0 * u,
                     child: FadeTransition(opacity: fade, child: _videoCard(u, compact: true))),
               ],
             ]);
@@ -296,18 +300,18 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
 
   Widget _navText(String label, double u, {bool small = false}) => Text(
     label,
-    style: _archivo((small ? 11.0 : 13.0.5) * u, weight: FontWeight.w500, spacing: -.12.0 * u),
+    style: _archivo((small ? 11.0 : 13.0.5) * u, weight: FontWeight.w500, spacing: -.12.0.0 * u),
   );
 
   Widget _darkPill(String label, double u, {VoidCallback? onTap, double? height, double? fontSize}) =>
       GestureDetector(
         onTap: onTap,
         child: Container(
-          height: height ?? 44.0 * u,
-          padding: EdgeInsets.symmetric(horizontal: 22.0 * u),
+          height: height ?? 44.0.0 * u,
+          padding: EdgeInsets.symmetric(horizontal: 22.0.0 * u),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: _pill, borderRadius: BorderRadius.circular(99)),
-          child: Text(label, style: _archivo(fontSize ?? 13.5.0 * u,
+          child: Text(label, style: _archivo(fontSize ?? 13.5.0.0 * u,
               weight: FontWeight.w500, color: Colors.white)),
         ),
       );
@@ -316,11 +320,11 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
       GestureDetector(
         onTap: onTap,
         child: Container(
-          height: height ?? 44.0 * u,
-          padding: EdgeInsets.symmetric(horizontal: 21.0 * u),
+          height: height ?? 44.0.0 * u,
+          padding: EdgeInsets.symmetric(horizontal: 21.0.0 * u),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-          child: Text(label, style: _archivo(fontSize ?? 13.5.0 * u, weight: FontWeight.w500)),
+          child: Text(label, style: _archivo(fontSize ?? 13.5.0.0 * u, weight: FontWeight.w500)),
         ),
       );
 
@@ -340,9 +344,9 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
       );
 
   Widget _heroHeadline(bool phone, double u) => Column(children: [
-    _headlineLine('GEAR UP EVERY SEASON', phone ? 28.5.0 * u : 64.5.0 * u, u,
+    _headlineLine('GEAR UP EVERY SEASON', phone ? 28.5.0.0 * u : 64.5.0.0 * u, u,
         weight: FontWeight.w800),
-    _headlineLine('EVERY WORKOUT!', phone ? 28.5.0 * u : 64.5.0 * u, u,
+    _headlineLine('EVERY WORKOUT!', phone ? 28.5.0.0 * u : 64.5.0.0 * u, u,
         weight: FontWeight.w800, stencil: true),
   ]);
 
@@ -359,8 +363,8 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
       );
 
   Widget _avatars(double u, {double? size, double? overlap}) {
-    final s = size ?? 45.0 * u;
-    final o = overlap ?? 13.0 * u;
+    final s = size ?? 45.0.0 * u;
+    final o = overlap ?? 13.0.0 * u;
     return Row(children: [
       for (int i = 0; i < 3; i++)
         Transform.translate(
@@ -370,7 +374,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
             margin: EdgeInsets.only(right: i == 2 ? 0 : -o),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFEADDEE), width: 2.0 * u),
+              border: Border.all(color: const Color(0xFFEADDEE), width: 2.0.0 * u),
               color: _fallback,
             ),
             child: ClipOval(child: _sheetCrop(
@@ -400,35 +404,35 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
     return SizedBox(
       height: height,
       child: Padding(
-        padding: EdgeInsets.only(top: 16.0 * u),
-        child: _panel(phone: phone, u: u, color: _panel, height: height - 32.0 * u,
+        padding: EdgeInsets.only(top: 16.0.0 * u),
+        child: _panel(phone: phone, u: u, color: _panel, height: height - 32.0.0 * u,
           child: LayoutBuilder(builder: (context, box) {
             final w = box.maxWidth;
             return Stack(clipBehavior: Clip.hardEdge, children: [
               if (phone) ...[
-                Positioned(left: 16*u, top: 28*u, width: 300*u,
-                  child: _collageParagraph('Warm hands, loose shoulders. Our knit half-zips hold heat without extra bulk, so you stay quick through the coldest sessions', 13*u)),
+                Positioned(left: 16.0*u, top: 28.0*u, width: 300.0*u,
+                  child: _collageParagraph('Warm hands, loose shoulders. Our knit half-zips hold heat without extra bulk, so you stay quick through the coldest sessions', 13.0*u)),
                 _positionedCrop(phone, u, w, 14,150,108,164,
                     const Rect.fromLTWH(1036,28,982,982), const Offset(.5,.3)),
                 _positionedCrop(phone, u, w, 130,190,230,324,
                     const Rect.fromLTWH(29,28,982,982), const Offset(.5,.2)),
                 _positionedCrop(phone, u, w, 24,500,126,168,
                     const Rect.fromLTWH(29,1036,982,982), const Offset(.5,.45)),
-                Positioned(left: 8*u, top: 318*u, child: _outlinedWord(80*u, 370*u, true)),
-                Positioned(left: 172*u, top: 560*u, width: 180*u,
-                  child: _collageParagraph('Brushed fleece for every body—made for icy mornings and warm evenings.',13*u)),
+                Positioned(left: 8.0*u, top: 318.0*u, child: _outlinedWord(80.0*u, 370.0*u, true)),
+                Positioned(left: 172.0*u, top: 560.0*u, width: 180.0*u,
+                  child: _collageParagraph('Brushed fleece for every body—made for icy mornings and warm evenings.',13.0*u)),
               ] else ...[
-                Positioned(left: 1058*u, top: 122*u, width: 250*u,
-                  child: _collageParagraph('Warm hands, loose shoulders. Our knit half-zips hold heat without extra bulk, so you stay quick through the coldest sessions',14*u)),
+                Positioned(left: 1058.0*u, top: 122.0*u, width: 250.0*u,
+                  child: _collageParagraph('Warm hands, loose shoulders. Our knit half-zips hold heat without extra bulk, so you stay quick through the coldest sessions',14.0*u)),
                 _positionedCrop(phone,u,w,80,135,218,287,
                     const Rect.fromLTWH(1036,28,982,982),const Offset(.5,.3)),
                 _positionedCrop(phone,u,w,1079,395,212,281,
                     const Rect.fromLTWH(29,1036,982,982),const Offset(.5,.45)),
-                Positioned(left: 12*u, top: 305*u, child: _outlinedWord(287*u,1384*u,false)),
+                Positioned(left: 12.0*u, top: 305.0*u, child: _outlinedWord(287.0*u,1384.0*u,false)),
                 _positionedCrop(phone,u,w,514,135,380,534,
-                    const Rect.fromLTWH(29,28,982,982),const Offset(.5,.2),radius:24*u),
-                Positioned(left:80*u,top:665*u,width:205*u,
-                  child:_collageParagraph('Brushed fleece for every body—made for icy mornings and warm evenings.',14*u)),
+                    const Rect.fromLTWH(29,28,982,982),const Offset(.5,.2),radius:24.0*u),
+                Positioned(left:80.0*u,top:665.0*u,width:205.0*u,
+                  child:_collageParagraph('Brushed fleece for every body—made for icy mornings and warm evenings.',14.0*u)),
               ],
               Positioned.fill(child: IgnorePointer(child: AnimatedOpacity(
                 opacity: _collageVisible ? 1.0 : 0.0,
@@ -459,25 +463,25 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
     width:width,height:size*1.05,
     child:FittedBox(fit:BoxFit.fill,alignment:Alignment.centerLeft,
       child:Text('WORKOUT',style:_archivo(size,weight:FontWeight.w300,color:Colors.transparent,spacing:0)
-          .copyWith(foreground:Paint()..style=PaintingStyle.stroke..strokeWidth=(phone?1.0:1.6)..color=_line))),
+          .copyWith(foreground:Paint()..style=PaintingStyle.stroke..strokeWidth=(phone?1.0.0:1.0.6)..color=_line))),
   );
 
   Widget _freshFits(bool phone,double u,Size media) {
-    final height=(phone?676:956)*u;
-    final cardW=(phone?300:503)*u;
-    final cardH=(phone?417:699)*u;
-    final top=(phone?118:73)*u;
+    final height=(phone?676.0:956.0)*u;
+    final cardW=(phone?300.0:503.0)*u;
+    final cardH=(phone?417.0:699.0)*u;
+    final top=(phone?118.0:73.0)*u;
     final double left=(media.width-cardW)/2;
     return SizedBox(
       height:height,
       child:Padding(
-        padding:EdgeInsets.fromLTRB(0,16*u,0,phone?0:16*u),
-        child:_panel(phone:phone,u:u,color:_panel2,height:height-(phone?16:32)*u,
+        padding:EdgeInsets.fromLTRB(0,16.0*u,0,phone?0.0:16.0.0*u),
+        child:_panel(phone:phone,u:u,color:_panel2,height:height-(phone?16.0:32.0)*u,
           child:LayoutBuilder(builder:(context,box){
             return Stack(clipBehavior:Clip.hardEdge,children:[
-              Positioned(left:0,right:0,top:(phone?22:146)*u,
+              Positioned(left:0,right:0,top:(phone?22.0:146.0)*u,
                 child:_marqueeRow('FRESH FITS FOR',u,phone,0)),
-              Positioned(left:0,right:0,top:(phone?552:646)*u,
+              Positioned(left:0,right:0,top:(phone?552.0:646.0)*u,
                 child:_marqueeRow('YOUR NEXT WORKOUT',u,phone,1)),
               Positioned(left:(box.maxWidth-cardW)/2,top:top,width:cardW,height:cardH,
                 child:_marqueeCard(u,phone)),
@@ -489,17 +493,17 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
   }
 
   Widget _marqueeRow(String text,double u,bool phone,int row) {
-    final movement=(_scrollOffset*.45 + _marquee.value*300*u)%(1200*u);
+    final movement=(_scrollOffset*.45 + _marquee.value*300.0*u)%(1200.0*u);
     return Transform.translate(
-      offset:Offset(row==0?movement-1200*u:-movement-6*u,0),
+      offset:Offset(row==0?movement-1200.0*u:-movement-6.0*u,0),
       child: Text(List.filled(6,text).join('     '),
         maxLines:1,softWrap:false,
-        style:_archivo((phone?76:140)*u,weight:FontWeight.w400,color:const Color(0xFFCDBFD3),spacing:-.01*140*u)),
+        style:_archivo((phone?76.0:140.0)*u,weight:FontWeight.w400,color:const Color(0xFFCDBFD3),spacing:-.01*140.0*u)),
     );
   }
 
   Widget _marqueeCard(double u,bool phone) => ClipRRect(
-    borderRadius:BorderRadius.circular((phone?18:24)*u),
+    borderRadius:BorderRadius.circular((phone?18.0:24.0)*u),
     child:Stack(fit:StackFit.expand,children:[
       const DecoratedBox(decoration:BoxDecoration(
         gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
@@ -507,26 +511,26 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
           stops:[0,.55,1]))),
       for(int i=0;i<4;i++)
         AnimatedOpacity(
-          opacity:_look==i?1:0,
+          opacity:_look==i?1.0:0.0,
           duration:const Duration(milliseconds:200),
           child:_sheetCrop(_marqueeAsset,1744,2336,
             [const Rect.fromLTWH(0,0,866,1159),const Rect.fromLTWH(878,0,866,1159),const Rect.fromLTWH(0,1172,866,1164),const Rect.fromLTWH(878,1172,866,1164)][i],
             const Offset(.5,1),fallback:_fallback),
         ),
-      Positioned(left:16*u,right:16*u,top:16*u,height:(phone?140:360)*u,
+      Positioned(left:16.0*u,right:16.0*u,top:16.0*u,height:(phone?140.0:360.0)*u,
         child:DecoratedBox(decoration:BoxDecoration(
-          borderRadius:BorderRadius.vertical(top:Radius.circular((phone?140:235)*u)),
+          borderRadius:BorderRadius.vertical(top:Radius.circular((phone?140.0:235.0)*u)),
           gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
             colors:[Color(0x29FFFFFF),Color(0x1AFFFFFF),Colors.transparent])))),
-      Positioned(top:(phone?34:59)*u,left:0,right:0,
+      Positioned(top:(phone?34.0:59.0)*u,left:0,right:0,
         child:Column(children:[
-          Container(height:(phone?20:23)*u,padding:EdgeInsets.symmetric(horizontal:14*u),
+          Container(height:(phone?20.0:23.0)*u,padding:EdgeInsets.symmetric(horizontal:14.0*u),
             alignment:Alignment.center,
             decoration:BoxDecoration(color:_pill,borderRadius:BorderRadius.circular(99)),
-            child:Text('LEVEL UP',style:_archivo((phone?10:12)*u,weight:FontWeight.w500,color:const Color(0xFFF3E6F6)))),
-          SizedBox(height:(phone?9:14)*u),
-          _headlineLine('WITH THE LATEST IN',phone?21*u:41*u,u,weight:FontWeight.w800),
-          _headlineLine('WORKOUT WEAR',phone?27*u:41*u,u,weight:FontWeight.w800,stencil:true),
+            child:Text('LEVEL UP',style:_archivo((phone?10.0:12.0)*u,weight:FontWeight.w500,color:const Color(0xFFF3E6F6)))),
+          SizedBox(height:(phone?9.0:14.0)*u),
+          _headlineLine('WITH THE LATEST IN',phone?21.0*u:41.0*u,u,weight:FontWeight.w800),
+          _headlineLine('WORKOUT WEAR',phone?27.0*u:41.0*u,u,weight:FontWeight.w800,stencil:true),
         ])),
     ]),
   );

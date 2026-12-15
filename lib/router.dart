@@ -687,7 +687,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 right: 0,
                 child: Column(
                   children: [
-                    const _TopAnnouncementBar(),
                     _nav(desktop),
                   ],
                 ),
@@ -968,82 +967,119 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: heroHeight * 0.62,
-                child: ClipRect(
-                  child: FycoImage(FycoImages.hero, alignment: const Alignment(0.68, -0.22)),
+          final mobileHeroHeight = (MediaQuery.sizeOf(context).height * 0.94).clamp(720.0, 900.0);
+          return SizedBox(
+            height: mobileHeroHeight,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                FycoImage(
+                  FycoImages.hero,
+                  alignment: const Alignment(0.66, -0.18),
                 ),
-              ),
-              Positioned(
-                top: heroHeight * 0.48,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  color: const Color(0xFFEAEAEA),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.42, 0.62, 0.76, 1.0],
+                      colors: [
+                        Colors.transparent,
+                        Colors.transparent,
+                        const Color(0xFFEAEAEA).withOpacity(0.18),
+                        const Color(0xFFEAEAEA).withOpacity(0.92),
+                        const Color(0xFFEAEAEA),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              Positioned(
-                top: 116,
-                right: 20,
-                child: Text('COLLECTION 01', style: overline(size: 8, color: FycoColors.ink)),
-              ),
-              Positioned(
-                top: heroHeight * 0.53,
-                left: 22,
-                right: 22,
-                bottom: 22,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('THE SCULPT COLLECTION', style: overline(size: 9, color: FycoColors.ink)),
-                    const SizedBox(height: 13),
-                    Text(
-                      'FORM.\nFREEDOM.',
-                      style: GoogleFonts.inter(
-                        fontSize: constraints.maxWidth < 370 ? 48 : 56,
-                        height: 0.88,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -3.8,
-                        color: const Color(0xFF0D0D0D),
+                Positioned(
+                  top: 92,
+                  right: 20,
+                  child: Text(
+                    'COLLECTION 01',
+                    style: overline(size: 8, color: FycoColors.ink),
+                  ),
+                ),
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  bottom: 30,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 750),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(
+                        offset: Offset(0, 18 * (1 - value)),
+                        child: child,
                       ),
                     ),
-                    const SizedBox(height: 13),
-                    Text(
-                      'The FYCO Sculpt Jumpsuit. Designed to move with you, made to make a statement.',
-                      style: sans(12, color: const Color(0xFF555555), height: 1.55),
-                    ),
-                    const Spacer(),
-                    Row(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 50,
-                            child: ElevatedButton(
-                              onPressed: () => context.push('/product'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0D0D0D),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+                        Row(
+                          children: [
+                            Container(width: 24, height: 1, color: FycoColors.ink),
+                            const SizedBox(width: 9),
+                            Text(
+                              'THE SCULPT COLLECTION',
+                              style: overline(size: 9, color: FycoColors.ink),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 13),
+                        Text(
+                          'FORM. FREEDOM.',
+                          maxLines: 1,
+                          softWrap: false,
+                          style: GoogleFonts.inter(
+                            fontSize: constraints.maxWidth < 370 ? 39 : 46,
+                            height: 0.95,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: constraints.maxWidth < 370 ? -2.7 : -3.2,
+                            color: const Color(0xFF0D0D0D),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Designed to move with you. Made to make a statement.',
+                          style: sans(12, color: const Color(0xFF555555), height: 1.5),
+                        ),
+                        const SizedBox(height: 18),
+                        SizedBox(
+                          height: 50,
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: () => context.push('/product'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF0D0D0D),
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(3),
                               ),
-                              child: Text('SHOP THE JUMPSUIT  →', style: sans(10, weight: FontWeight.w700, color: Colors.white, letterSpacing: 0.7)),
+                            ),
+                            child: Text(
+                              'SHOP THE JUMPSUIT  →',
+                              style: sans(
+                                10,
+                                weight: FontWeight.w700,
+                                color: Colors.white,
+                                letterSpacing: 0.8,
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          );
+              ],
+            ),
+          );;
         },
       ),
     );

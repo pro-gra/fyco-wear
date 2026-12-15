@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 
 class FycoContent {
   static const Map<String, String> defaultImages = {
@@ -83,6 +85,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
   final _texts = <String, TextEditingController>{};
   final _price = TextEditingController(text: '449');
   final _oldPrice = TextEditingController(text: '600');
+  final Map<String, bool> _uploadingImages = {};
   bool _loading = true;
   bool _saving = false;
   bool _admin = false;
@@ -190,6 +193,28 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
     super.dispose();
   }
 
+  Future<void> _uploadImage(String key) async {
+    try {
+      setState(() { _uploadingImages[key] = true; _error = null; });
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final extension = picked.name.contains('.') ? picked.name.split('.').last.toLowerCase() : 'jpg';
+      final ref = FirebaseStorage.instance.ref().child('storefront/${key}_${DateTime.now().millisecondsSinceEpoch}.$extension');
+      final upload = await ref.putData(bytes, SettableMetadata(contentType: picked.mimeType ?? 'image/jpeg'));
+      final url = await upload.ref.getDownloadURL();
+      if (mounted) {
+        _images[key]!.text = url;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_imageLabels[key]} uploaded. Press Save all to publish it.')));
+        setState(() {});
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Image upload failed: $e');
+    } finally {
+      if (mounted) setState(() => _uploadingImages[key] = false);
+    }
+  }
+
   Future<void> _save() async {
     final price = int.tryParse(_price.text.trim());
     final oldPrice = int.tryParse(_oldPrice.text.trim());
@@ -253,7 +278,15 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       const SizedBox(height: 7),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: TextField(controller: _images[key], keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'Paste an image URL (https://...)', border: OutlineInputBorder(), isDense: true))),
-        const SizedBox(width: 10),
+        const SizedBox(width: 6),
+        IconButton(
+          tooltip: 'Upload image from this device',
+          onPressed: _uploadingImages[key] == true ? null : () => _uploadImage(key),
+          icon: _uploadingImages[key] == true
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.upload_file_outlined),
+        ),
+        const SizedBox(width: 6),
         SizedBox(width: 82, height: 64, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: AnimatedBuilder(
           animation: _images[key]!,
           builder: (_, __) {
@@ -293,7 +326,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
             Expanded(child: TextField(controller: _oldPrice, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Previous / original price (MAD)', border: OutlineInputBorder()))),
           ]),
         ]),
-        _section('Homepage & product images', 'Paste a public image URL for each labelled image. Original bundled images remain active when a field is left empty.', _imageLabels.keys.map(_imageField).toList()),
+        _section('Homepage & product images', 'Upload an image from your device or paste a public image URL for each labelled image. Original bundled images remain active until you save a replacement.', _imageLabels.keys.map(_imageField).toList()),
         _section('Headings, titles & copy', 'Edit the hero, homepage sections, lookbook and product-page text.', _textLabels.keys.map(_textField).toList()),
         if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(_error!, style: const TextStyle(color: Colors.red))),
         SizedBox(height: 54, child: ElevatedButton.icon(onPressed: _saving ? null : _save, icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save), label: Text(_saving ? 'Saving…' : 'SAVE ALL STORE CHANGES'))),

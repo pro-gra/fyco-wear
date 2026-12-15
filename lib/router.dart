@@ -15,6 +15,7 @@ import 'website_analytics.dart';
 import 'firebase_options.dart';
 import 'admin_products.dart';
 import 'admin_dashboard.dart';
+import 'admin_content.dart';
 
 // ============================================================================
 // 0. POINT D'ENTRÉE & CONFIGURATION DU THÈME
@@ -236,7 +237,13 @@ class FycoImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
+    final isNetworkImage = path.startsWith('https://') || path.startsWith('http://');
+    return isNetworkImage
+        ? Image.network(path, fit: fit, alignment: alignment, width: double.infinity, height: double.infinity, errorBuilder: (_, __, ___) => Container(
+            color: fallback ?? FycoColors.surfaceWarm, alignment: Alignment.center,
+            child: Icon(Icons.broken_image_outlined, size: 32, color: FycoColors.inkMuted.withOpacity(0.4)),
+          ))
+        : Image.asset(
       path,
       fit: fit,
       alignment: alignment,
@@ -386,6 +393,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
     GoRoute(path: '/admin', builder: (context, state) => const AdminScreen()),
     GoRoute(path: '/admin/analytics', builder: (context, state) => const WebsiteAnalyticsScreen()),
+    GoRoute(path: '/admin/content', builder: (context, state) => const AdminContentScreen()),
     GoRoute(path: '/admin/products', builder: (context, state) => Theme(
       data: ThemeData.light().copyWith(
         scaffoldBackgroundColor: const Color(0xFFF6F3EE),
@@ -547,9 +555,10 @@ class _ViewPanel extends StatelessWidget {
 }
 
 class _ColorCard extends StatelessWidget {
-  const _ColorCard({required this.color, required this.onTap});
+  const _ColorCard({required this.color, required this.onTap, this.imagePath});
   final FycoColor color;
   final VoidCallback onTap;
+  final String? imagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -563,7 +572,7 @@ class _ColorCard extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 0.75,
-              child: ClipRRect(borderRadius: BorderRadius.circular(5), child: FycoImage(color.homeImage, alignment: Alignment.topCenter)),
+              child: ClipRRect(borderRadius: BorderRadius.circular(5), child: FycoImage(imagePath ?? color.homeImage, alignment: Alignment.topCenter)),
             ),
             const SizedBox(height: 12),
             Row(
@@ -644,9 +653,24 @@ class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey _aboutKey = GlobalKey();
   final GlobalKey _galleryKey = GlobalKey();
   final GlobalKey _faqKey = GlobalKey();
+  Map<String, dynamic> _content = {};
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _contentSubscription;
+
+  String _img(String key) => FycoContent.image(_content, key);
+  String _txt(String key) => FycoContent.text(_content, key);
+
+  @override
+  void initState() {
+    super.initState();
+    _contentSubscription = FirebaseFirestore.instance.collection('storefront_content').doc('main').snapshots().listen((snapshot) {
+      if (!mounted) return;
+      setState(() => _content = snapshot.data() ?? {});
+    });
+  }
 
   @override
   void dispose() {
+    _contentSubscription?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -825,7 +849,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: constraints.maxWidth * imageWidth,
                   child: ClipRect(
                     child: FycoImage(
-                      FycoImages.hero,
+                      _img('hero'),
                       alignment: const Alignment(0.62, -0.20),
                     ),
                   ),
@@ -875,12 +899,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 Container(width: 30, height: 1, color: FycoColors.ink),
                                 const SizedBox(width: 12),
-                                Text('THE SCULPT COLLECTION', style: overline(size: 10, color: FycoColors.ink)),
+                                Text(_txt('heroEyebrow'), style: overline(size: 10, color: FycoColors.ink)),
                               ],
                             ),
                             const SizedBox(height: 27),
                             Text(
-                              'FORM.\nFREEDOM.',
+                              _txt('heroTitle').replaceFirst(' ', '\n'),
                               style: GoogleFonts.inter(
                                 fontSize: 76,
                                 height: 0.88,
@@ -893,7 +917,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             SizedBox(
                               width: 330,
                               child: Text(
-                                'The FYCO Sculpt Jumpsuit. Designed to move with you, made to make a statement.',
+                                _txt('heroDesktopDescription'),
                                 style: sans(14, color: const Color(0xFF555555), height: 1.7),
                               ),
                             ),
@@ -914,7 +938,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text('SHOP THE JUMPSUIT', style: sans(10, weight: FontWeight.w700, color: Colors.white, letterSpacing: 1.0)),
+                                        Text(_txt('heroButton'), style: sans(10, weight: FontWeight.w700, color: Colors.white, letterSpacing: 1.0)),
                                         const SizedBox(width: 20),
                                         const Icon(Icons.arrow_forward, size: 16),
                                       ],
@@ -952,7 +976,7 @@ class _HomeScreenState extends State<HomeScreen> {
               fit: StackFit.expand,
               children: [
                 FycoImage(
-                  FycoImages.hero,
+                  _img('hero'),
                   alignment: const Alignment(0.35, -0.18),
                 ),
                 DecoratedBox(
@@ -995,14 +1019,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             Container(width: 24, height: 1, color: FycoColors.ink),
                             const SizedBox(width: 9),
                             Text(
-                              'THE SCULPT COLLECTION',
+                              _txt('heroEyebrow'),
                               style: overline(size: 9, color: FycoColors.ink),
                             ),
                           ],
                         ),
                         const SizedBox(height: 13),
                         Text(
-                          'FORM. FREEDOM.',
+                          _txt('heroTitle'),
                           maxLines: 1,
                           softWrap: false,
                           style: GoogleFonts.inter(
@@ -1015,7 +1039,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Designed to move with you. Made to make a statement.',
+                          _txt('heroDescription'),
                           style: sans(12, color: const Color(0xFF555555), height: 1.5),
                         ),
                         const SizedBox(height: 18),
@@ -1033,7 +1057,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             child: Text(
-                              'SHOP THE JUMPSUIT  →',
+                              '${_txt('heroButton')}  →',
                               style: sans(
                                 10,
                                 weight: FontWeight.w700,
@@ -1077,8 +1101,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _viewPanels(bool desktop) {
-    final front = _ViewPanel(desktop: desktop, image: FycoImages.gallery5, imageAlignment: const Alignment(0.85, -0.2), kicker: 'VUE DE DOS', title: 'Dos Nu Signature', body: 'Une ouverture en V qui dévoile et sublime votre dos.', textOnLeft: true);
-    final back = _ViewPanel(desktop: desktop, image: FycoImages.front, imageAlignment: const Alignment(-0.85, -0.2), kicker: 'VUE DE FACE', title: 'Galbe & Maintien', body: 'Des lignes de contour pensées pour dessiner et sublimer naturellement votre silhouette.', textOnLeft: false);
+    final front = _ViewPanel(desktop: desktop, image: _img('panelBack'), imageAlignment: const Alignment(0.85, -0.2), kicker: _txt('panelBackEyebrow'), title: _txt('panelBackTitle'), body: _txt('panelBackDescription'), textOnLeft: true);
+    final back = _ViewPanel(desktop: desktop, image: _img('panelFront'), imageAlignment: const Alignment(-0.85, -0.2), kicker: _txt('panelFrontEyebrow'), title: _txt('panelFrontTitle'), body: _txt('panelFrontDescription'), textOnLeft: false);
     final side = desktop ? 36.0 : 16.0;
 
     return Padding(
@@ -1104,9 +1128,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('PALETTE EXCLUSIVE', style: overline()),
+                  Text(_txt('colorsEyebrow'), style: overline()),
                   const SizedBox(height: 8),
-                  Text('Trois couleurs iconiques', style: serifDisplay(desktop ? 36 : 26, weight: FontWeight.w500)),
+                  Text(_txt('colorsTitle'), style: serifDisplay(desktop ? 36 : 26, weight: FontWeight.w500)),
                 ],
               ),
               if (desktop)
@@ -1123,7 +1147,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               for (var i = 0; i < colors.length; i++) ...[
                 if (i > 0) const SizedBox(width: 14),
-                Expanded(child: _ColorCard(color: colors[i], onTap: () => context.push('/product?color=${colors[i].id}'))),
+                Expanded(child: _ColorCard(color: colors[i], imagePath: _img(['colorMilk', 'colorChocolate', 'colorPink'][i]), onTap: () => context.push('/product?color=${colors[i].id}'))),
               ],
             ],
           ),
@@ -1134,10 +1158,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _creativeGallery(bool desktop) {
     final items = [
-      (FycoImages.gallery1, '01 / CONTRASTE', 'Compression sculptante'),
-      (FycoImages.gallery2, '02 / DOS OUVERT', 'Lignes architecturales'),
-      (FycoImages.gallery3, '03 / ÉNERGIE', 'Nuance Rose Éclatant'),
-      (FycoImages.gallery4, '04 / PROFONDEUR', 'Édition Chocolat Intense'),
+      (_img('gallery1'), _txt('galleryTag1'), _txt('galleryCaption1')),
+      (_img('gallery2'), _txt('galleryTag2'), _txt('galleryCaption2')),
+      (_img('gallery3'), _txt('galleryTag3'), _txt('galleryCaption3')),
+      (_img('gallery4'), _txt('galleryTag4'), _txt('galleryCaption4')),
     ];
 
     return Container(
@@ -1153,9 +1177,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('GALLERIE', style: overline()),
+                  Text(_txt('galleryEyebrow'), style: overline()),
                   const SizedBox(height: 6),
-                  Text('Vos look FYCO', style: serifDisplay(desktop ? 34 : 24, weight: FontWeight.w500)),
+                  Text(_txt('galleryTitle'), style: serifDisplay(desktop ? 34 : 24, weight: FontWeight.w500)),
                 ],
               ),
               Container(
@@ -1282,7 +1306,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('QUESTIONS & RÉPONSES', style: overline()),
+              Text(_txt('faqEyebrow'), style: overline()),
               const SizedBox(height: 8),
               Text('Tout Ce Qu\'il Faut Savoir', style: serifDisplay(desktop ? 34 : 24, weight: FontWeight.w500)),
               const SizedBox(height: 24),
@@ -1487,6 +1511,8 @@ class _ProductScreenState extends State<ProductScreen> {
   int _quantity = 1;
   int _priceMad = 449;
   int _originalPriceMad = 600;
+  Map<String, dynamic> _content = {};
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _contentSubscription;
   bool _productActive = true;
   bool _inventoryManaged = false;
   Map<String, int> _inventory = {};
@@ -1502,6 +1528,10 @@ class _ProductScreenState extends State<ProductScreen> {
       'content_name': _product.name,
       'value': _priceMad,
       'currency': 'MAD',
+    });
+    _contentSubscription = FirebaseFirestore.instance.collection('storefront_content').doc('main').snapshots().listen((snapshot) {
+      if (!mounted) return;
+      setState(() => _content = snapshot.data() ?? {});
     });
     _productSubscription = FirebaseFirestore.instance.collection('store_products').doc(_product.id).snapshots().listen((snapshot) {
       final data = snapshot.data();
@@ -1520,6 +1550,7 @@ class _ProductScreenState extends State<ProductScreen> {
   @override
   void dispose() {
     _productSubscription?.cancel();
+    _contentSubscription?.cancel();
     _imageController.dispose();
     super.dispose();
   }
@@ -1532,7 +1563,7 @@ class _ProductScreenState extends State<ProductScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('La quantité demandée dépasse le stock disponible.')));
       return;
     }
-    final liveProduct = FycoProduct(id: _product.id, name: _product.name, tagline: _product.tagline, priceMad: _priceMad, originalPriceMad: _originalPriceMad, colors: _product.colors, sizes: _product.sizes);
+    final liveProduct = FycoProduct(id: _product.id, name: FycoContent.text(_content, 'productName'), tagline: FycoContent.text(_content, 'productDescription'), priceMad: _priceMad, originalPriceMad: _originalPriceMad, colors: _product.colors, sizes: _product.sizes);
     FycoCart.instance.add(liveProduct, _color, _size, quantity: _quantity);
     MetaPixel.track('AddToCart', parameters: {
       'content_ids': [_product.id],
@@ -1555,7 +1586,13 @@ class _ProductScreenState extends State<ProductScreen> {
   Widget build(BuildContext context) {
     final desktop = MediaQuery.of(context).size.width >= 900;
     // Swipeable product gallery: front and back views for the selected color.
-    final galleryImages = [_color.cardImage, _color.image];
+    final colorImageKeys = {
+      'milk-white': ['productMilkFront', 'productMilkBack'],
+      'chocolate': ['productChocolateFront', 'productChocolateBack'],
+      'vibrant-pink': ['productPinkFront', 'productPinkBack'],
+    };
+    final keys = colorImageKeys[_color.id] ?? ['productMilkFront', 'productMilkBack'];
+    final galleryImages = [FycoContent.image(_content, keys[0]), FycoContent.image(_content, keys[1])];
     final image = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1672,11 +1709,11 @@ class _ProductScreenState extends State<ProductScreen> {
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('FYCO / PIÈCE MAÎTRESSE', style: overline()),
+        Text(FycoContent.text(_content, 'productEyebrow'), style: overline()),
         const SizedBox(height: 10),
-        Text(_product.name, style: serifDisplay(desktop ? 42 : 30, weight: FontWeight.w500)),
+        Text(FycoContent.text(_content, 'productName'), style: serifDisplay(desktop ? 42 : 30, weight: FontWeight.w500)),
         const SizedBox(height: 8),
-        Text(_product.tagline, style: sans(14, color: FycoColors.inkMuted, height: 1.4)),
+        Text(FycoContent.text(_content, 'productDescription'), style: sans(14, color: FycoColors.inkMuted, height: 1.4)),
         if (!_productActive) Padding(padding: const EdgeInsets.only(top: 12), child: Text('Produit temporairement indisponible.', style: sans(13, color: FycoColors.danger, weight: FontWeight.w700))),
         const SizedBox(height: 18),
         Row(

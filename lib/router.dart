@@ -1307,7 +1307,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(_txt('faqEyebrow'), style: overline()),
               const SizedBox(height: 8),
-              Text('Tout Ce Qu\'il Faut Savoir', style: serifDisplay(desktop ? 34 : 24, weight: FontWeight.w500)),
+              Text(_txt('faqTitle'), style: serifDisplay(desktop ? 34 : 24, weight: FontWeight.w500)),
               const SizedBox(height: 24),
               for (final f in faqs)
                 Container(

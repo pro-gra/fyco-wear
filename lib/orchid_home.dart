@@ -64,6 +64,9 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
       vsync: this,
       duration: const Duration(seconds: 18),
     )..repeat();
+    _marquee.addListener(() {
+      if (mounted && _marqueeVisible) setState(() {});
+    });
     _scroll.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
   }
@@ -222,7 +225,7 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
                 ),
               Positioned.fill(
                 child: IgnorePointer(
-                  child: CustomPaint(painter: _RaysPainter(),),
+                  child: FadeTransition(opacity: fade, child: CustomPaint(painter: _RaysPainter())),
                 ),
               ),
               Positioned(
@@ -410,6 +413,11 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
             final w = box.maxWidth;
             return Stack(clipBehavior: Clip.hardEdge, children: [
               if (phone) ...[
+                Positioned(left:130.0*u,top:190.0*u,width:230.0*u,height:324.0*u,
+                  child:DecoratedBox(decoration:BoxDecoration(
+                    borderRadius:BorderRadius.circular(18.0*u),
+                    gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                      colors:[Color(0xFF8E6A99),Color(0xFFD9C4E0)])))),
                 Positioned(left: 16.0*u, top: 28.0*u, width: 300.0*u,
                   child: _collageParagraph('Warm hands, loose shoulders. Our knit half-zips hold heat without extra bulk, so you stay quick through the coldest sessions', 13.0*u)),
                 _positionedCrop(phone, u, w, 14,150,108,164,
@@ -422,6 +430,11 @@ class _FycoOrchidHomeScreenState extends State<FycoOrchidHomeScreen>
                 Positioned(left: 172.0*u, top: 560.0*u, width: 180.0*u,
                   child: _collageParagraph('Brushed fleece for every body—made for icy mornings and warm evenings.',13.0*u)),
               ] else ...[
+                Positioned(left:514.0*u,top:135.0*u,width:380.0*u,height:534.0*u,
+                  child:DecoratedBox(decoration:BoxDecoration(
+                    borderRadius:BorderRadius.circular(24.0*u),
+                    gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,
+                      colors:[Color(0xFF8E6A99),Color(0xFFD9C4E0)])))),
                 Positioned(left: 1058.0*u, top: 122.0*u, width: 250.0*u,
                   child: _collageParagraph('Warm hands, loose shoulders. Our knit half-zips hold heat without extra bulk, so you stay quick through the coldest sessions',14.0*u)),
                 _positionedCrop(phone,u,w,80,135,218,287,

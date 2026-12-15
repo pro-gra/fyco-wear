@@ -183,7 +183,7 @@ class _FycoHeroSectionState extends State<FycoHeroSection>
 
             // Layer 5 — hanging product ID card.
             Positioned(
-              top: 0,
+              top: compact ? 50 : 0,
               right: compact ? 14 : 48,
               child: _HangingSculptCard(
                 compact: compact,
@@ -276,7 +276,9 @@ class _FycoNavigation extends StatelessWidget {
       );
     }
 
-    return Row(
+    return Padding(
+      padding: const EdgeInsets.only(right: 184),
+      child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Column(
@@ -317,7 +319,7 @@ class _FycoNavigation extends StatelessWidget {
           onTap: () => onNavigate('/product'),
         ),
       ],
-    );
+    ));
   }
 
   void _showMenu(BuildContext context) {

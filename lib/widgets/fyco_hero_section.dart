@@ -37,7 +37,7 @@ class _FycoHeroSectionState extends State<FycoHeroSection>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final compact = size.width < 850;
+    final compact = size.width < 1050;
     final height = size.height;
     final width = size.width;
 
@@ -573,7 +573,15 @@ class _CardContents extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('FYCO SCULPT CARD', style: TextStyle(fontSize: titleSize, fontWeight: FontWeight.w900, color: _ink, letterSpacing: .25)),
+            Expanded(
+              child: Text(
+                'FYCO SCULPT CARD',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: titleSize, fontWeight: FontWeight.w900, color: _ink, letterSpacing: .25),
+              ),
+            ),
+            const SizedBox(width: 3),
             Text('2025', style: TextStyle(fontSize: titleSize, fontWeight: FontWeight.w700, color: _ink)),
           ],
         ),

@@ -1225,10 +1225,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _featuresStrip(bool desktop) {
     final items = [
-      (Icons.auto_fix_high_rounded, 'Effet Sculptant', 'Des lignes sculptantes qui épousent et subliment vos courbes.'),
-      (Icons.checkroom_rounded, 'Dos Nu Signature', 'Une découpe élégante qui dévoile et met en valeur votre dos.'),
-      (Icons.eco_rounded, 'Douceur au Toucher', 'Une matière douce et agréable à porter au quotidien.'),
-      (Icons.local_shipping_outlined, 'Paiement à la Livraison', 'Payez en espèces à la réception de votre commande au Maroc.'),
+      (Icons.auto_fix_high_rounded, _txt('feature1Title'), _txt('feature1Description')),
+      (Icons.checkroom_rounded, _txt('feature2Title'), _txt('feature2Description')),
+      (Icons.eco_rounded, _txt('feature3Title'), _txt('feature3Description')),
+      (Icons.local_shipping_outlined, _txt('feature4Title'), _txt('feature4Description')),
     ];
 
     return Container(
@@ -1289,13 +1289,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _faqSection(bool desktop) {
-    const faqs = [
-      ['Quels sont les délais de livraison au Maroc ?', 'Livraison à Casablanca sous 24h et dans toutes les autres villes du Maroc sous 48h.'],
-      ['Comment s\'effectue le paiement à la livraison ?', 'Vous ne payez rien en ligne. Vous réglez directement le livreur en espèces dès réception et vérification de votre colis.'],
-      ['Quelqu\'un me contacte-t-il avant l\'expédition ?', 'Oui. Notre équipe vous appelle directement sur votre mobile pour confirmer votre taille, la couleur et l’adresse exacte avant l\'envoi.'],
-      ['Comment suivre l\'acheminement de ma commande ?', 'Utilisez votre code FYCO avec le bouton « Suivre ma commande » en haut du site pour consulter l\'état en temps réel.'],
+    final faqs = [
+      [_txt('faqQuestion1'), _txt('faqAnswer1')],
+      [_txt('faqQuestion2'), _txt('faqAnswer2')],
+      [_txt('faqQuestion3'), _txt('faqAnswer3')],
+      [_txt('faqQuestion4'), _txt('faqAnswer4')],
     ];
-
     return Container(
       key: _faqKey,
       width: double.infinity,

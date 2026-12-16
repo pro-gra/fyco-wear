@@ -1006,15 +1006,79 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 Positioned(
-                  left: 24,
-                  right: 24,
-                  top: constraints.maxHeight * 0.56,
-                  child: SizedBox(
-                    height: 52,
-                    child: ElevatedButton(
-                      onPressed: () => context.push('/product'),
-                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D0D0D), foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3))),
-                      child: Text('${_txt('heroMobileButton')}  →', style: sans(11, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.0)),
+                  left: 22,
+                  right: 22,
+                  top: constraints.maxHeight * 0.515,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 900),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => Opacity(
+                      opacity: value,
+                      child: Transform.translate(
+                        offset: Offset(0, 14 * (1 - value)),
+                        child: child,
+                      ),
+                    ),
+                    child: Material(
+                      color: const Color(0xFF11100F),
+                      elevation: 14,
+                      shadowColor: Colors.black.withOpacity(0.28),
+                      borderRadius: BorderRadius.circular(5),
+                      child: InkWell(
+                        onTap: () => context.push('/product'),
+                        borderRadius: BorderRadius.circular(5),
+                        child: Container(
+                          height: 76,
+                          padding: const EdgeInsets.fromLTRB(17, 10, 11, 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(color: const Color(0xFFC59A4E).withOpacity(0.75), width: 0.8),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 2,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFC59A4E),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                              const SizedBox(width: 13),
+                              Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'LA PIÈCE SIGNATURE',
+                                      style: sans(8, weight: FontWeight.w700, color: const Color(0xFFD6B77D), letterSpacing: 2.0),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      _txt('heroMobileButton').toUpperCase(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: sans(12, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.25),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                width: 43,
+                                height: 43,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFC59A4E),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.arrow_outward_rounded, size: 20, color: Color(0xFF11100F)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),

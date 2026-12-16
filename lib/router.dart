@@ -393,7 +393,17 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
     GoRoute(path: '/admin', builder: (context, state) => const AdminScreen()),
     GoRoute(path: '/admin/analytics', builder: (context, state) => const WebsiteAnalyticsScreen()),
-    GoRoute(path: '/admin/content', builder: (context, state) => const AdminContentScreen()),
+    GoRoute(path: '/admin/content', builder: (context, state) => Theme(
+      data: ThemeData.light().copyWith(
+        scaffoldBackgroundColor: const Color(0xFFF6F3EE),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB77E78), brightness: Brightness.light).copyWith(onSurface: const Color(0xFF171717), onPrimary: Colors.white),
+        textTheme: ThemeData.light().textTheme.apply(bodyColor: const Color(0xFF171717), displayColor: const Color(0xFF171717)),
+        appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: Color(0xFF171717), elevation: 0, surfaceTintColor: Colors.transparent),
+        inputDecorationTheme: const InputDecorationTheme(labelStyle: TextStyle(color: Color(0xFF4B4642)), hintStyle: TextStyle(color: Color(0xFF77736F)), floatingLabelStyle: TextStyle(color: Color(0xFF8D514C))),
+        outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF171717), side: const BorderSide(color: Color(0xFF77736F)))),
+      ),
+      child: const AdminContentScreen(),
+    )),
     GoRoute(path: '/admin/products', builder: (context, state) => Theme(
       data: ThemeData.light().copyWith(
         scaffoldBackgroundColor: const Color(0xFFF6F3EE),

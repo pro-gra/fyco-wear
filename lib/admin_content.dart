@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
@@ -28,7 +29,7 @@ class FycoContent {
     'heroEyebrow': 'THE SCULPT COLLECTION',
     'heroTitle': 'FORM. FREEDOM.',
     'heroDescription': 'Designed to move with you. Made to make a statement.',
-    'heroButton': 'SHOP THE JUMPSUIT',
+    'heroButton': 'ACHETEZ MAINTENANT',
     'heroDesktopDescription': 'The FYCO Sculpt Jumpsuit. Designed to move with you, made to make a statement.',
     'panelBackEyebrow': 'VUE DE DOS',
     'panelBackTitle': 'Dos Nu Signature',
@@ -216,6 +217,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
+      if (bytes.length >= 10 * 1024 * 1024) throw Exception('Choose an image smaller than 10 MB.');
       final extension = picked.name.contains('.') ? picked.name.split('.').last.toLowerCase() : 'jpg';
       final ref = FirebaseStorage.instance.ref().child('storefront/${key}_${DateTime.now().millisecondsSinceEpoch}.$extension');
       final upload = await ref.putData(bytes, SettableMetadata(contentType: picked.mimeType ?? 'image/jpeg'));
@@ -280,7 +282,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
   void _removeGalleryImage(String colorId, int index) {
     final controllers = _productGalleries[colorId]!;
     if (controllers.length <= 1) return;
-    final removed = controllers.removeAt(index)..dispose();
+    controllers.removeAt(index).dispose();
     FirebaseFirestore.instance.collection('storefront_content').doc('main').set({
       'productGalleries': {colorId: controllers.map((c) => c.text.trim()).where((v) => v.isNotEmpty).toList()},
       'updatedAt': FieldValue.serverTimestamp(),
@@ -330,6 +332,15 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       if (value.isNotEmpty && !value.startsWith('https://') && !value.startsWith('http://')) {
         setState(() => _error = 'Image fields must contain a full http:// or https:// image URL. Leave a field empty to keep its original image.');
         return;
+      }
+    }
+    for (final gallery in _productGalleries.values) {
+      for (final controller in gallery) {
+        final value = controller.text.trim();
+        if (value.isNotEmpty && !value.startsWith('https://') && !value.startsWith('http://') && !value.startsWith('assets/')) {
+          setState(() => _error = 'Product gallery entries must be an image URL or an assets/ path.');
+          return;
+        }
       }
     }
     setState(() { _saving = true; _error = null; });

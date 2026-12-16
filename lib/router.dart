@@ -1008,6 +1008,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 Positioned(
                   left: 24,
                   right: 24,
+                  top: constraints.maxHeight * 0.56,
+                  child: SizedBox(
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: () => context.push('/product'),
+                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D0D0D), foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3))),
+                      child: Text('ACHETEZ MAINTENANT  →', style: sans(11, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.0)),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 24,
+                  right: 24,
                   bottom: 30,
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: 1),
@@ -1051,31 +1064,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           _txt('heroDescription'),
                           style: sans(12, color: const Color(0xFF555555), height: 1.5),
-                        ),
-                        const SizedBox(height: 18),
-                        SizedBox(
-                          height: 50,
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: () => context.push('/product'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0D0D0D),
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                            child: Text(
-                              '${_txt('heroButton')}  →',
-                              style: sans(
-                                10,
-                                weight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ),
                         ),
                       ],
                     ),

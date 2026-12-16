@@ -456,7 +456,7 @@ class _LoopingHeroCtaState extends State<_LoopingHeroCta>
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFF8F6F1),
+      color: const Color(0xFF171717),
       borderRadius: BorderRadius.circular(2),
       child: InkWell(
         onTap: widget.onTap,
@@ -466,6 +466,7 @@ class _LoopingHeroCtaState extends State<_LoopingHeroCta>
           height: 54,
           padding: const EdgeInsets.only(left: 22, right: 8),
           decoration: BoxDecoration(
+            color: const Color(0xFF171717),
             border: Border.all(color: const Color(0xFF171717), width: 0.8),
             borderRadius: BorderRadius.circular(2),
           ),
@@ -474,7 +475,7 @@ class _LoopingHeroCtaState extends State<_LoopingHeroCta>
             children: [
               Text(
                 widget.label.toUpperCase(),
-                style: sans(10, weight: FontWeight.w800, color: const Color(0xFF171717), letterSpacing: 1.55),
+                style: sans(10, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.55),
               ),
               const SizedBox(width: 24),
               AnimatedBuilder(
@@ -483,7 +484,7 @@ class _LoopingHeroCtaState extends State<_LoopingHeroCta>
                   width: _arrowWidth.value,
                   height: 36,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF171717),
+                    color: Color(0xFFC9A15B),
                     borderRadius: BorderRadius.all(Radius.circular(30)),
                   ),
                   child: Transform.translate(
@@ -491,7 +492,7 @@ class _LoopingHeroCtaState extends State<_LoopingHeroCta>
                     child: child,
                   ),
                 ),
-                child: const Icon(Icons.arrow_forward_rounded, size: 17, color: Color(0xFFC9A15B)),
+                child: const Icon(Icons.arrow_forward_rounded, size: 17, color: Color(0xFF171717)),
               ),
             ],
           ),
@@ -1800,16 +1801,16 @@ class _ProductScreenState extends State<ProductScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(FycoContent.text(_content, 'productEyebrow'), style: overline()),
-        const SizedBox(height: 5),
-        Text(FycoContent.text(_content, 'productName'), style: serifDisplay(27, weight: FontWeight.w500)),
-        const SizedBox(height: 5),
-        Text(FycoContent.text(_content, 'productDescription'), style: sans(12.5, color: FycoColors.inkMuted, height: 1.35)),
-        const SizedBox(height: 10),
+        const SizedBox(height: 9),
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 9, runSpacing: 4, children: [
-          Text('$_priceMad MAD', style: sans(25, weight: FontWeight.w800, color: FycoColors.danger)),
+          Text('$_priceMad MAD', style: sans(25, weight: FontWeight.w800, color: FycoColors.ink)),
           Text('$_originalPriceMad MAD', style: sans(16, weight: FontWeight.w500, color: FycoColors.inkMuted).copyWith(decoration: TextDecoration.lineThrough)),
           Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: FycoColors.surfaceWarm, borderRadius: BorderRadius.circular(4), border: Border.all(color: FycoColors.line)), child: Text('PAIEMENT À LA LIVRAISON', style: sans(9, weight: FontWeight.w700, letterSpacing: 0.4))),
         ]),
+        const SizedBox(height: 7),
+        Text(FycoContent.text(_content, 'productName'), style: serifDisplay(27, weight: FontWeight.w500)),
+        const SizedBox(height: 5),
+        Text(FycoContent.text(_content, 'productDescription'), style: sans(12.5, color: FycoColors.inkMuted, height: 1.35)),
       ],
     );
 

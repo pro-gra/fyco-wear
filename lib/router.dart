@@ -1014,7 +1014,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: ElevatedButton(
                       onPressed: () => context.push('/product'),
                       style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D0D0D), foregroundColor: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3))),
-                      child: Text('ACHETEZ MAINTENANT  →', style: sans(11, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.0)),
+                      child: Text('${_txt('heroButton')}  →', style: sans(11, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.0)),
                     ),
                   ),
                 ),

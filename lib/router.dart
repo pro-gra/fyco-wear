@@ -1803,7 +1803,7 @@ class _ProductScreenState extends State<ProductScreen> {
         Text(FycoContent.text(_content, 'productEyebrow'), style: overline()),
         const SizedBox(height: 9),
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 9, runSpacing: 4, children: [
-          Text('$_priceMad MAD', style: sans(25, weight: FontWeight.w800, color: FycoColors.ink)),
+          Text('$_priceMad MAD', style: sans(25, weight: FontWeight.w800, color: FycoColors.danger)),
           Text('$_originalPriceMad MAD', style: sans(16, weight: FontWeight.w500, color: FycoColors.inkMuted).copyWith(decoration: TextDecoration.lineThrough)),
           Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: FycoColors.surfaceWarm, borderRadius: BorderRadius.circular(4), border: Border.all(color: FycoColors.line)), child: Text('PAIEMENT À LA LIVRAISON', style: sans(9, weight: FontWeight.w700, letterSpacing: 0.4))),
         ]),

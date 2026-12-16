@@ -420,6 +420,87 @@ final GoRouter appRouter = GoRouter(
 // 4. COMPOSANTS AUXILIAIRES DE LA PAGE D'ACCUEIL
 // ============================================================================
 
+class _LoopingHeroCta extends StatefulWidget {
+  const _LoopingHeroCta({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  State<_LoopingHeroCta> createState() => _LoopingHeroCtaState();
+}
+
+class _LoopingHeroCtaState extends State<_LoopingHeroCta>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1050),
+  )..repeat(reverse: true);
+
+  late final Animation<double> _arrowWidth = Tween<double>(
+    begin: 36,
+    end: 50,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic));
+
+  late final Animation<double> _arrowShift = Tween<double>(
+    begin: 0,
+    end: 4,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic));
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFF8F6F1),
+      borderRadius: BorderRadius.circular(2),
+      child: InkWell(
+        onTap: widget.onTap,
+        borderRadius: BorderRadius.circular(2),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 230),
+          height: 54,
+          padding: const EdgeInsets.only(left: 22, right: 8),
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFF171717), width: 0.8),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.label.toUpperCase(),
+                style: sans(10, weight: FontWeight.w800, color: const Color(0xFF171717), letterSpacing: 1.55),
+              ),
+              const SizedBox(width: 24),
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) => Container(
+                  width: _arrowWidth.value,
+                  height: 36,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF171717),
+                    borderRadius: BorderRadius.all(Radius.circular(30)),
+                  ),
+                  child: Transform.translate(
+                    offset: Offset(_arrowShift.value, 0),
+                    child: child,
+                  ),
+                ),
+                child: const Icon(Icons.arrow_forward_rounded, size: 17, color: Color(0xFFC9A15B)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _TopAnnouncementBar extends StatefulWidget {
   const _TopAnnouncementBar();
 
@@ -1021,41 +1102,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: child,
                         ),
                       ),
-                      child: Material(
-                        color: const Color(0xFFF8F6F1),
-                        borderRadius: BorderRadius.circular(2),
-                        child: InkWell(
-                          onTap: () => context.push('/product'),
-                          borderRadius: BorderRadius.circular(2),
-                          child: Container(
-                            constraints: const BoxConstraints(minWidth: 230),
-                            height: 54,
-                            padding: const EdgeInsets.only(left: 22, right: 8),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: const Color(0xFF171717), width: 0.8),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _txt('heroMobileButton').toUpperCase(),
-                                  style: sans(10, weight: FontWeight.w800, color: const Color(0xFF171717), letterSpacing: 1.55),
-                                ),
-                                const SizedBox(width: 24),
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFF171717),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.arrow_forward_rounded, size: 17, color: Color(0xFFC9A15B)),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                      child: _LoopingHeroCta(
+                        label: _txt('heroMobileButton'),
+                        onTap: () => context.push('/product'),
                       ),
                     ),
                   ),

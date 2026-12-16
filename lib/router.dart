@@ -1705,17 +1705,36 @@ class _ProductScreenState extends State<ProductScreen> {
       ],
     );
 
-    final details = Column(
+    final mobileSummary = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(FycoContent.text(_content, 'productEyebrow'), style: overline()),
+        const SizedBox(height: 5),
+        Text(FycoContent.text(_content, 'productName'), style: serifDisplay(27, weight: FontWeight.w500)),
+        const SizedBox(height: 5),
+        Text(FycoContent.text(_content, 'productDescription'), style: sans(12.5, color: FycoColors.inkMuted, height: 1.35)),
         const SizedBox(height: 10),
-        Text(FycoContent.text(_content, 'productName'), style: serifDisplay(desktop ? 42 : 30, weight: FontWeight.w500)),
-        const SizedBox(height: 8),
-        Text(FycoContent.text(_content, 'productDescription'), style: sans(14, color: FycoColors.inkMuted, height: 1.4)),
+        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 9, runSpacing: 4, children: [
+          Text('$_priceMad MAD', style: sans(25, weight: FontWeight.w800, color: FycoColors.danger)),
+          Text('$_originalPriceMad MAD', style: sans(16, weight: FontWeight.w500, color: FycoColors.inkMuted).copyWith(decoration: TextDecoration.lineThrough)),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: FycoColors.surfaceWarm, borderRadius: BorderRadius.circular(4), border: Border.all(color: FycoColors.line)), child: Text('PAIEMENT À LA LIVRAISON', style: sans(9, weight: FontWeight.w700, letterSpacing: 0.4))),
+        ]),
+      ],
+    );
+
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (desktop) ...[
+          Text(FycoContent.text(_content, 'productEyebrow'), style: overline()),
+          const SizedBox(height: 10),
+          Text(FycoContent.text(_content, 'productName'), style: serifDisplay(42, weight: FontWeight.w500)),
+          const SizedBox(height: 8),
+          Text(FycoContent.text(_content, 'productDescription'), style: sans(14, color: FycoColors.inkMuted, height: 1.4)),
+        ],
         if (!_productActive) Padding(padding: const EdgeInsets.only(top: 12), child: Text('Produit temporairement indisponible.', style: sans(13, color: FycoColors.danger, weight: FontWeight.w700))),
-        const SizedBox(height: 18),
-        Row(
+        if (desktop) const SizedBox(height: 18),
+        if (desktop) Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
@@ -1820,7 +1839,10 @@ class _ProductScreenState extends State<ProductScreen> {
             constraints: const BoxConstraints(maxWidth: 1040),
             child: desktop
                 ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: image), const SizedBox(width: 54), Expanded(child: details)])
-                : Column(children: [image, const SizedBox(height: 28), details]),
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [mobileSummary, const SizedBox(height: 16), image, const SizedBox(height: 22), details],
+                  ),
           ),
         ),
       ),

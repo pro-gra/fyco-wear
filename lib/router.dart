@@ -1588,8 +1588,10 @@ class _ProductScreenState extends State<ProductScreen> {
       'chocolate': ['productChocolateFront', 'productChocolateBack'],
       'vibrant-pink': ['productPinkFront', 'productPinkBack'],
     };
+    final savedGalleries = (_content['productGalleries'] as Map?)?.cast<String, dynamic>() ?? {};
+    final savedGallery = (savedGalleries[_color.id] as List?)?.map((value) => value.toString()).where((value) => value.trim().isNotEmpty).toList() ?? [];
     final keys = colorImageKeys[_color.id] ?? ['productMilkFront', 'productMilkBack'];
-    final galleryImages = [FycoContent.image(_content, keys[0]), FycoContent.image(_content, keys[1])];
+    final galleryImages = savedGallery.isNotEmpty ? savedGallery : keys.map((key) => FycoContent.image(_content, key)).toList();
     final image = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1738,7 +1740,10 @@ class _ProductScreenState extends State<ProductScreen> {
           children: _product.colors.map((c) {
             final sel = c.id == _color.id;
             return InkWell(
-              onTap: () => setState(() => _color = c),
+              onTap: () {
+                setState(() { _color = c; _imagePage = 0; });
+                if (_imageController.hasClients) _imageController.jumpToPage(0);
+              },
               borderRadius: BorderRadius.circular(24),
               child: Container(
                 width: 40, height: 40, padding: const EdgeInsets.all(3),

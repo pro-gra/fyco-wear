@@ -294,6 +294,18 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
     setState(() {});
   }
 
+  Widget _galleryPreview(TextEditingController controller) => AnimatedBuilder(
+    animation: controller,
+    builder: (_, __) {
+      final value = controller.text.trim();
+      if (value.isEmpty) return Container(color: const Color(0xFFF2EEE8), alignment: Alignment.center, child: const Icon(Icons.image_outlined, color: Colors.black38));
+      final image = value.startsWith('http://') || value.startsWith('https://')
+          ? Image.network(value, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined))
+          : Image.asset(value, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image_outlined));
+      return ClipRRect(borderRadius: BorderRadius.circular(6), child: SizedBox(width: 64, height: 64, child: image));
+    },
+  );
+
   Widget _productGalleryEditor(String colorId, String colorName) {
     final controllers = _productGalleries[colorId]!;
     return _section('Product page · $colorName gallery', 'Add as many photos as you need for this colour. Uploads publish immediately; remove any image you no longer want.', [
@@ -315,6 +327,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
                   : const Icon(Icons.upload_file_outlined),
               label: Text(_uploadingGallery['$colorId-$i'] == true ? 'Uploading…' : 'Upload'),
             )),
+            SizedBox(width: 64, height: 64, child: _galleryPreview(controllers[i])),
             IconButton(tooltip: 'Remove image', onPressed: controllers.length <= 1 ? null : () => _removeGalleryImage(colorId, i), icon: const Icon(Icons.delete_outline, color: Colors.redAccent)),
           ]),
         ),

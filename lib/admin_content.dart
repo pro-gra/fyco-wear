@@ -86,6 +86,18 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
   final _price = TextEditingController(text: '449');
   final _oldPrice = TextEditingController(text: '600');
   final Map<String, bool> _uploadingImages = {};
+  final Map<String, List<TextEditingController>> _productGalleries = {};
+  final Map<String, bool> _uploadingGallery = {};
+  static const _productColors = <String, String>{
+    'milk-white': 'Blanc Lait',
+    'chocolate': 'Chocolat',
+    'vibrant-pink': 'Vibrant Pink',
+  };
+  static const _galleryDefaults = <String, List<String>>{
+    'milk-white': ['productMilkFront', 'productMilkBack'],
+    'chocolate': ['productChocolateFront', 'productChocolateBack'],
+    'vibrant-pink': ['productPinkFront', 'productPinkBack'],
+  };
   bool _loading = true;
   bool _saving = false;
   bool _admin = false;
@@ -102,12 +114,6 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
     'gallery2': 'Homepage · Lookbook image 02',
     'gallery3': 'Homepage · Lookbook image 03',
     'gallery4': 'Homepage · Lookbook image 04',
-    'productMilkFront': 'Product page · Blanc Lait front',
-    'productMilkBack': 'Product page · Blanc Lait back',
-    'productChocolateFront': 'Product page · Chocolat front',
-    'productChocolateBack': 'Product page · Chocolat back',
-    'productPinkFront': 'Product page · Pink front',
-    'productPinkBack': 'Product page · Pink back',
   };
 
   static const _textLabels = <String, String>{
@@ -169,6 +175,14 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       final product = results[1].data() ?? <String, dynamic>{};
       final savedImages = (content['images'] as Map?)?.cast<String, dynamic>() ?? {};
       final savedTexts = (content['texts'] as Map?)?.cast<String, dynamic>() ?? {};
+      final savedGalleries = (content['productGalleries'] as Map?)?.cast<String, dynamic>() ?? {};
+      for (final entry in _productColors.entries) {
+        final saved = (savedGalleries[entry.key] as List?)?.map((e) => e.toString()).toList();
+        final values = saved != null && saved.isNotEmpty
+            ? saved
+            : (_galleryDefaults[entry.key] ?? []).map((key) => FycoContent.defaultImages[key] ?? '').toList();
+        _productGalleries[entry.key] = values.map((url) => TextEditingController(text: url)).toList();
+      }
       for (final key in _imageLabels.keys) {
         final value = savedImages[key]?.toString() ?? '';
         _images[key] = TextEditingController(text: value);
@@ -188,6 +202,9 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
   void dispose() {
     for (final c in _images.values) { c.dispose(); }
     for (final c in _texts.values) { c.dispose(); }
+    for (final list in _productGalleries.values) {
+      for (final c in list) { c.dispose(); }
+    }
     _price.dispose();
     _oldPrice.dispose();
     super.dispose();
@@ -205,14 +222,100 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       final url = await upload.ref.getDownloadURL();
       if (mounted) {
         _images[key]!.text = url;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_imageLabels[key]} uploaded. Press Save all to publish it.')));
+        await FirebaseFirestore.instance.collection('storefront_content').doc('main').set({
+          'images': {key: url},
+          'updatedAt': FieldValue.serverTimestamp(),
+          'updatedBy': FirebaseAuth.instance.currentUser?.uid,
+        }, SetOptions(merge: true));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_imageLabels[key]} uploaded and published.')));
         setState(() {});
       }
+    } on FirebaseException catch (e) {
+      if (mounted) setState(() => _error = 'Firebase Storage error (${e.code}): ${e.message ?? e.toString()}');
     } catch (e) {
       if (mounted) setState(() => _error = 'Image upload failed: $e');
     } finally {
       if (mounted) setState(() => _uploadingImages[key] = false);
     }
+  }
+
+  Future<void> _uploadGalleryImage(String colorId, int index) async {
+    final uploadKey = '$colorId-$index';
+    try {
+      setState(() { _uploadingGallery[uploadKey] = true; _error = null; });
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (bytes.length >= 10 * 1024 * 1024) {
+        throw Exception('Choose an image smaller than 10 MB.');
+      }
+      final extension = picked.name.contains('.') ? picked.name.split('.').last.toLowerCase() : 'jpg';
+      final ref = FirebaseStorage.instance.ref().child('storefront/product_${colorId}_${DateTime.now().millisecondsSinceEpoch}.$extension');
+      final upload = await ref.putData(bytes, SettableMetadata(contentType: picked.mimeType ?? 'image/jpeg', cacheControl: 'public,max-age=31536000'));
+      final url = await upload.ref.getDownloadURL();
+      final controllers = _productGalleries[colorId]!;
+      controllers[index].text = url;
+      await FirebaseFirestore.instance.collection('storefront_content').doc('main').set({
+        'productGalleries': {colorId: controllers.map((c) => c.text.trim()).where((v) => v.isNotEmpty).toList()},
+        'updatedAt': FieldValue.serverTimestamp(),
+        'updatedBy': FirebaseAuth.instance.currentUser?.uid,
+      }, SetOptions(merge: true));
+      if (mounted) {
+        setState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Image ${index + 1} · ${_productColors[colorId]} uploaded and published.')));
+      }
+    } on FirebaseException catch (e) {
+      if (mounted) setState(() => _error = 'Firebase Storage error (${e.code}): ${e.message ?? e.toString()}');
+    } catch (e) {
+      if (mounted) setState(() => _error = 'Product image upload failed: $e');
+    } finally {
+      if (mounted) setState(() => _uploadingGallery[uploadKey] = false);
+    }
+  }
+
+  void _addGalleryImage(String colorId) {
+    setState(() => _productGalleries[colorId]!.add(TextEditingController()));
+  }
+
+  void _removeGalleryImage(String colorId, int index) {
+    final controllers = _productGalleries[colorId]!;
+    if (controllers.length <= 1) return;
+    final removed = controllers.removeAt(index)..dispose();
+    FirebaseFirestore.instance.collection('storefront_content').doc('main').set({
+      'productGalleries': {colorId: controllers.map((c) => c.text.trim()).where((v) => v.isNotEmpty).toList()},
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true)).catchError((e) {
+      if (mounted) setState(() => _error = 'Could not update product gallery: $e');
+    });
+    setState(() {});
+  }
+
+  Widget _productGalleryEditor(String colorId, String colorName) {
+    final controllers = _productGalleries[colorId]!;
+    return _section('Product page · $colorName gallery', 'Add as many photos as you need for this colour. Uploads publish immediately; remove any image you no longer want.', [
+      for (var i = 0; i < controllers.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: TextField(
+              controller: controllers[i],
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(labelText: 'Image ${i + 1} · $colorName', hintText: 'Paste an image URL (https://...)', border: const OutlineInputBorder(), isDense: true),
+              onChanged: (_) => setState(() {}),
+            )),
+            const SizedBox(width: 8),
+            SizedBox(height: 48, child: OutlinedButton.icon(
+              onPressed: _uploadingGallery['$colorId-$i'] == true ? null : () => _uploadGalleryImage(colorId, i),
+              icon: _uploadingGallery['$colorId-$i'] == true
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.upload_file_outlined),
+              label: Text(_uploadingGallery['$colorId-$i'] == true ? 'Uploading…' : 'Upload'),
+            )),
+            IconButton(tooltip: 'Remove image', onPressed: controllers.length <= 1 ? null : () => _removeGalleryImage(colorId, i), icon: const Icon(Icons.delete_outline, color: Colors.redAccent)),
+          ]),
+        ),
+      Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: () => _addGalleryImage(colorId), icon: const Icon(Icons.add), label: const Text('Add another image'))),
+    ]);
   }
 
   Future<void> _save() async {
@@ -234,6 +337,10 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       await FirebaseFirestore.instance.collection('storefront_content').doc('main').set({
         'images': {for (final e in _images.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()},
         'texts': {for (final e in _texts.entries) e.key: e.value.text.trim()},
+        'productGalleries': {
+          for (final entry in _productGalleries.entries)
+            entry.key: entry.value.map((c) => c.text.trim()).where((v) => v.isNotEmpty).toList(),
+        },
         'updatedAt': FieldValue.serverTimestamp(),
         'updatedBy': FirebaseAuth.instance.currentUser?.uid,
       }, SetOptions(merge: true));
@@ -258,7 +365,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFEAE4DC))),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+      Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF171717))),
       const SizedBox(height: 5),
       Text(subtitle, style: const TextStyle(color: Color(0xFF77736F), fontSize: 12)),
       const SizedBox(height: 18),
@@ -268,7 +375,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
 
   Widget _textField(String key) => Padding(
     padding: const EdgeInsets.only(bottom: 13),
-    child: TextField(controller: _texts[key], minLines: 1, maxLines: 3, decoration: InputDecoration(labelText: _textLabels[key], border: const OutlineInputBorder())),
+    child: TextField(controller: _texts[key], minLines: 1, maxLines: 3, style: const TextStyle(color: Color(0xFF171717)), decoration: InputDecoration(labelStyle: const TextStyle(color: Color(0xFF4B4642)), labelText: _textLabels[key], border: const OutlineInputBorder())),
   );
 
   Widget _imageField(String key) => Padding(
@@ -277,7 +384,7 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
       Text(_imageLabels[key]!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
       const SizedBox(height: 7),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: TextField(controller: _images[key], keyboardType: TextInputType.url, decoration: const InputDecoration(hintText: 'Paste an image URL (https://...)', border: OutlineInputBorder(), isDense: true))),
+        Expanded(child: TextField(controller: _images[key], keyboardType: TextInputType.url, style: const TextStyle(color: Color(0xFF171717)), decoration: const InputDecoration(hintStyle: TextStyle(color: Color(0xFF77736F)), hintText: 'Paste an image URL (https://...)', border: OutlineInputBorder(), isDense: true))),
         const SizedBox(width: 6),
         SizedBox(
           height: 48,
@@ -316,11 +423,17 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
         actions: [TextButton.icon(onPressed: _saving ? null : _save, icon: const Icon(Icons.save_outlined), label: const Text('Save all')), const SizedBox(width: 14)],
       ),
       body: ListView(padding: const EdgeInsets.all(22), children: [
-        const Text('CONTROL YOUR STOREFRONT', style: TextStyle(color: Color(0xFFB77E78), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2)),
+        const Text('CONTROL YOUR STOREFRONT', style: TextStyle(color: Color(0xFF8D514C), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2)),
         const SizedBox(height: 8),
-        const Text('Images, words & pricing', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: -1)),
+        const Text('Images, words & pricing', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: -1, color: Color(0xFF171717))),
         const SizedBox(height: 6),
-        const Text('Every field is labelled by its exact page and section. Your current storefront stays unchanged until you save new values.', style: TextStyle(color: Color(0xFF77736F), height: 1.5)),
+        const Text('Every field is labelled by its exact page and section. Your current storefront stays unchanged until you save new values.', style: TextStyle(color: Color(0xFF55514D), height: 1.5)),
+        if (_error != null) Container(
+          margin: const EdgeInsets.only(top: 14),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: const Color(0xFFFFEEEE), border: Border.all(color: const Color(0xFFE6A4A4)), borderRadius: BorderRadius.circular(8)),
+          child: SelectableText(_error!, style: const TextStyle(color: Color(0xFF9B1C1C), fontWeight: FontWeight.w600)),
+        ),
         const SizedBox(height: 20),
         _section('Pricing control', 'The current selling price and crossed-out previous price shown on the product page.', [
           Row(children: [
@@ -329,9 +442,9 @@ class _AdminContentScreenState extends State<AdminContentScreen> {
             Expanded(child: TextField(controller: _oldPrice, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Previous / original price (MAD)', border: OutlineInputBorder()))),
           ]),
         ]),
-        _section('Homepage & product images', 'Upload an image from your device or paste a public image URL for each labelled image. Original bundled images remain active until you save a replacement.', _imageLabels.keys.map(_imageField).toList()),
+        _section('Homepage images', 'Upload a replacement directly from your device. Successful uploads are published immediately; original images stay active until replaced.', _imageLabels.keys.map(_imageField).toList()),
+        for (final entry in _productColors.entries) _productGalleryEditor(entry.key, entry.value),
         _section('Headings, titles & copy', 'Edit the hero, homepage sections, lookbook and product-page text.', _textLabels.keys.map(_textField).toList()),
-        if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(_error!, style: const TextStyle(color: Colors.red))),
         SizedBox(height: 54, child: ElevatedButton.icon(onPressed: _saving ? null : _save, icon: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save), label: Text(_saving ? 'Saving…' : 'SAVE ALL STORE CHANGES'))),
         const SizedBox(height: 40),
       ]),

@@ -384,7 +384,7 @@ final GoRouter appRouter = GoRouter(
   observers: [MetaPixelNavigatorObserver(), FycoAnalyticsObserver()],
   routes: [
     GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
-    GoRoute(path: '/product', builder: (context, state) => ProductScreen(initialColorId: state.uri.queryParameters['color'])),
+    GoRoute(path: '/products', builder: (context, state) => ProductScreen(initialColorId: state.uri.queryParameters['color'])),
     GoRoute(path: '/cart', builder: (context, state) => const CartScreen()),
     GoRoute(path: '/checkout', builder: (context, state) => CheckoutScreen(colorId: state.uri.queryParameters['color'], size: state.uri.queryParameters['size'])),
     GoRoute(path: '/success/:code', builder: (context, state) => SuccessScreen(code: state.pathParameters['code'] ?? '')),
@@ -795,7 +795,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 28),
                     _NavLink(label: 'GALERIE', onTap: () => _goTo(_galleryKey)),
                     const SizedBox(width: 28),
-                    _NavLink(label: 'COMBINAISON', onTap: () => context.push('/product')),
+                    _NavLink(label: 'COMBINAISON', onTap: () => context.push('/products')),
                     const SizedBox(width: 28),
                     _NavLink(label: 'DÉTAILS', onTap: () => _goTo(_aboutKey)),
                     const SizedBox(width: 28),
@@ -854,7 +854,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   case 'home': _toTop();
                   case 'shop': _goTo(_shopKey);
                   case 'gallery': _goTo(_galleryKey);
-                  case 'product': context.push('/product');
+                  case 'product': context.push('/products');
                   case 'about': _goTo(_aboutKey);
                   case 'faq': _goTo(_faqKey);
                   case 'auth': context.push('/auth');
@@ -978,7 +978,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 SizedBox(
                                   height: 52,
                                   child: ElevatedButton(
-                                    onPressed: () => context.push('/product'),
+                                    onPressed: () => context.push('/products'),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: const Color(0xFF0D0D0D),
                                       foregroundColor: Colors.white,
@@ -1064,7 +1064,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: _LoopingHeroCta(
                         label: _txt('heroMobileButton'),
-                        onTap: () => context.push('/product'),
+                        onTap: () => context.push('/products'),
                       ),
                     ),
                   ),
@@ -1184,7 +1184,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               if (desktop)
                 TextButton.icon(
-                  onPressed: () => context.push('/product'),
+                  onPressed: () => context.push('/products'),
                   icon: const Icon(Icons.arrow_forward_rounded, size: 16, color: FycoColors.ink),
                   label: Text('Voir les détails', style: sans(13, weight: FontWeight.w600, color: FycoColors.ink)),
                 ),
@@ -1196,7 +1196,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               for (var i = 0; i < colors.length; i++) ...[
                 if (i > 0) const SizedBox(width: 14),
-                Expanded(child: _ColorCard(color: colors[i], imagePath: _img(['colorMilk', 'colorChocolate', 'colorPink'][i]), onTap: () => context.push('/product?color=${colors[i].id}'))),
+                Expanded(child: _ColorCard(color: colors[i], imagePath: _img(['colorMilk', 'colorChocolate', 'colorPink'][i]), onTap: () => context.push('/products?color=${colors[i].id}'))),
               ],
             ],
           ),
@@ -1973,7 +1973,7 @@ class CartScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text('Sélectionnez une couleur et une taille pour débuter.', style: sans(14, color: FycoColors.inkMuted)),
                         const SizedBox(height: 24),
-                        FycoButton(label: 'CONTINUER MES ACHATS', onTap: () => context.go('/product')),
+                        FycoButton(label: 'CONTINUER MES ACHATS', onTap: () => context.go('/products')),
                       ],
                     ),
                   ),

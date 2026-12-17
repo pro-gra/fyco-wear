@@ -420,80 +420,39 @@ final GoRouter appRouter = GoRouter(
 // 4. COMPOSANTS AUXILIAIRES DE LA PAGE D'ACCUEIL
 // ============================================================================
 
-class _LoopingHeroCta extends StatefulWidget {
+class _LoopingHeroCta extends StatelessWidget {
   const _LoopingHeroCta({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback onTap;
 
   @override
-  State<_LoopingHeroCta> createState() => _LoopingHeroCtaState();
-}
-
-class _LoopingHeroCtaState extends State<_LoopingHeroCta>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1050),
-  )..repeat(reverse: true);
-
-  late final Animation<double> _arrowWidth = Tween<double>(
-    begin: 36,
-    end: 50,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic));
-
-  late final Animation<double> _arrowShift = Tween<double>(
-    begin: 0,
-    end: 4,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic));
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF171717),
+      color: Colors.black,
       borderRadius: BorderRadius.circular(2),
       child: InkWell(
-        onTap: widget.onTap,
+        onTap: onTap,
         borderRadius: BorderRadius.circular(2),
         child: Container(
           constraints: const BoxConstraints(minWidth: 230),
-          height: 54,
-          padding: const EdgeInsets.only(left: 22, right: 8),
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           decoration: BoxDecoration(
-            color: const Color(0xFF171717),
-            border: Border.all(color: const Color(0xFF171717), width: 0.8),
+            color: Colors.black,
+            border: Border.all(color: Colors.black, width: 0.8),
             borderRadius: BorderRadius.circular(2),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                widget.label.toUpperCase(),
-                style: sans(10, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.55),
+                label.toUpperCase(),
+                style: sans(10, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.35),
               ),
-              const SizedBox(width: 24),
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) => Container(
-                  width: _arrowWidth.value,
-                  height: 36,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFC9A15B),
-                    borderRadius: BorderRadius.all(Radius.circular(30)),
-                  ),
-                  child: Transform.translate(
-                    offset: Offset(_arrowShift.value, 0),
-                    child: child,
-                  ),
-                ),
-                child: const Icon(Icons.arrow_forward_rounded, size: 17, color: Color(0xFF171717)),
-              ),
+              const SizedBox(width: 18),
+              const Icon(Icons.arrow_forward_rounded, size: 17, color: Colors.white),
             ],
           ),
         ),
@@ -1690,7 +1649,7 @@ class _ProductScreenState extends State<ProductScreen> {
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: AspectRatio(
-            aspectRatio: 0.78,
+            aspectRatio: desktop ? 0.78 : 1.05,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -1800,17 +1759,17 @@ class _ProductScreenState extends State<ProductScreen> {
     final mobileSummary = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(FycoContent.text(_content, 'productEyebrow'), style: overline()),
-        const SizedBox(height: 9),
-        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 9, runSpacing: 4, children: [
-          Text('$_priceMad MAD', style: sans(25, weight: FontWeight.w800, color: FycoColors.danger)),
-          Text('$_originalPriceMad MAD', style: sans(16, weight: FontWeight.w500, color: FycoColors.inkMuted).copyWith(decoration: TextDecoration.lineThrough)),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: FycoColors.surfaceWarm, borderRadius: BorderRadius.circular(4), border: Border.all(color: FycoColors.line)), child: Text('PAIEMENT À LA LIVRAISON', style: sans(9, weight: FontWeight.w700, letterSpacing: 0.4))),
-        ]),
-        const SizedBox(height: 7),
-        Text(FycoContent.text(_content, 'productName'), style: serifDisplay(27, weight: FontWeight.w500)),
+        Text(FycoContent.text(_content, 'productEyebrow'), style: overline(size: 9.5)),
         const SizedBox(height: 5),
-        Text(FycoContent.text(_content, 'productDescription'), style: sans(12.5, color: FycoColors.inkMuted, height: 1.35)),
+        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 3, children: [
+          Text('$_priceMad MAD', style: sans(23, weight: FontWeight.w800, color: FycoColors.danger)),
+          Text('$_originalPriceMad MAD', style: sans(14, weight: FontWeight.w500, color: FycoColors.inkMuted).copyWith(decoration: TextDecoration.lineThrough)),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(3), border: Border.all(color: FycoColors.line)), child: Text('PAIEMENT À LA LIVRAISON', style: sans(8, weight: FontWeight.w700, letterSpacing: 0.3))),
+        ]),
+        const SizedBox(height: 3),
+        Text(FycoContent.text(_content, 'productName'), style: serifDisplay(24, weight: FontWeight.w500)),
+        const SizedBox(height: 3),
+        Text(FycoContent.text(_content, 'productDescription'), style: sans(11.5, color: FycoColors.inkMuted, height: 1.25), maxLines: 2, overflow: TextOverflow.ellipsis),
       ],
     );
 
@@ -1925,7 +1884,7 @@ class _ProductScreenState extends State<ProductScreen> {
       backgroundColor: FycoColors.background,
       appBar: fycoAppBar(context),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: desktop ? 48 : 20, vertical: desktop ? 36 : 20),
+        padding: EdgeInsets.symmetric(horizontal: desktop ? 48 : 16, vertical: desktop ? 36 : 12),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1040),
@@ -1933,7 +1892,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: image), const SizedBox(width: 54), Expanded(child: details)])
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [mobileSummary, const SizedBox(height: 16), image, const SizedBox(height: 22), details],
+                    children: [image, const SizedBox(height: 10), mobileSummary, const SizedBox(height: 18), details],
                   ),
           ),
         ),

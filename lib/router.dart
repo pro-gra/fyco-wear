@@ -1880,6 +1880,41 @@ class _ProductScreenState extends State<ProductScreen> {
       ],
     );
 
+    final breadcrumb = Container(
+      height: 42,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Row(
+        children: [
+          InkWell(
+            onTap: () => context.go('/'),
+            child: Text(
+              'HOME',
+              style: sans(9, weight: FontWeight.w700, color: Colors.white.withOpacity(0.68), letterSpacing: 1.25),
+            ),
+          ),
+          const SizedBox(width: 11),
+          Icon(Icons.chevron_right, size: 15, color: Colors.white.withOpacity(0.55)),
+          const SizedBox(width: 9),
+          Text(
+            'PRODUCT',
+            style: sans(9, weight: FontWeight.w800, color: Colors.white, letterSpacing: 1.45),
+          ),
+          const Spacer(),
+          Container(width: 1, height: 15, color: Colors.white.withOpacity(0.22)),
+          const SizedBox(width: 11),
+          Text(
+            'FYCO / 01',
+            style: sans(8, weight: FontWeight.w600, color: Colors.white.withOpacity(0.55), letterSpacing: 1.1),
+          ),
+        ],
+      ),
+    );
+
     return Scaffold(
       backgroundColor: FycoColors.background,
       appBar: fycoAppBar(context),
@@ -1888,12 +1923,19 @@ class _ProductScreenState extends State<ProductScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1040),
-            child: desktop
-                ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: image), const SizedBox(width: 54), Expanded(child: details)])
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [image, const SizedBox(height: 10), mobileSummary, const SizedBox(height: 18), details],
-                  ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                breadcrumb,
+                SizedBox(height: desktop ? 24 : 12),
+                desktop
+                    ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: image), const SizedBox(width: 54), Expanded(child: details)])
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [image, const SizedBox(height: 10), mobileSummary, const SizedBox(height: 18), details],
+                      ),
+              ],
+            ),
           ),
         ),
       ),
